@@ -1,7 +1,7 @@
 # Setup Guide
 
-> **Current Stage:** Stage 2 — Application Foundation.  
-> The Vite + React + TypeScript application shell is initialized with routing between the **Designer Workspace** and **Client Portal**. Supabase backend, authentication, and database persistence are scheduled for Stage 3.
+> **Current Stage:** Stage 2 Complete — Application Foundation.  
+> The Vite + React + TypeScript application shell is initialized with routing between **Overview**, **Designer Workspace**, and **Client Portal**. Stages 3–4 focus on local-first UI/UX and browser storage (`IndexedDB`); Supabase backend integration is scheduled for Stage 5.
 
 ---
 
@@ -10,7 +10,7 @@
 1. **Git** — For version control and branch-based collaboration.
 2. **Bun** (v1.x) or **Node.js (LTS) + npm** — JavaScript runtime and package manager (this project currently uses `bun` locally with `bun.lock`).
 3. **A code editor** (such as VS Code) — With TypeScript and ESLint support enabled.
-4. **Supabase account / CLI (Stage 3)** — Needed later when configuring PostgreSQL, Authentication, Storage, and Row Level Security (RLS).
+4. **Supabase account / CLI (Stage 5 — Web Release)** — Needed later when configuring cloud PostgreSQL, Authentication, Storage, and Row Level Security (RLS). Not required for local-first development in Stages 3–4.
 
 ---
 
@@ -48,9 +48,9 @@ _(If you run with `npm` instead of `bun`, replace `bun install` with `npm instal
 
 ---
 
-## Environment Configuration (For Stage 3+)
+## Environment Configuration (For Stage 5+ Cloud Release)
 
-Environment variable templates are tracked in [`.env.example`](.env.example). When Supabase integration begins in Stage 3:
+Environment variable templates are tracked in [`.env.example`](.env.example). Local-first development in Stages 3–4 does not require `.env.local`. When Supabase integration begins in Stage 5:
 
 1. Copy `.env.example` to `.env.local` (ignored by Git via [`.gitignore`](.gitignore)).
 2. Fill in the non-privileged Supabase project URL and public/anon key for local development.

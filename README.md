@@ -2,8 +2,8 @@
 
 **Folio** is a creative project repository and client review platform. It helps creative professionals organize project work, share versioned updates, collect client feedback, and record clear approvals in one structured workspace.
 
-> **Current Status:** Stage 2 — Application Foundation.  
-> The Vite + React + TypeScript application shell and routing skeleton (**Overview**, **Designer Workspace**, **Client Portal**) are initialized along with linting, formatting, type-checking, and CI. Supabase services (Auth, PostgreSQL, Storage, RLS) are not connected yet and begin in Stage 3.
+> **Current Status:** Stage 2 Complete — Application Foundation.  
+> The Vite + React + TypeScript application shell (**Overview**, **Designer Workspace**, **Client Portal**) is initialized with ESLint, Prettier, Vitest, GitHub Actions CI, and Gitleaks. Next up in **Stage 3**: **local-first persistence** (`IndexedDB` + browser storage) and interactive UI/UX screens (`ADR-002`). Cloud multi-user backend with Supabase is planned for **Stage 5** (`ADR-001`).
 
 ---
 
@@ -36,9 +36,10 @@ See [docs/PRODUCT_LANGUAGE.md](docs/PRODUCT_LANGUAGE.md) for the full terminolog
 ## Planned Tech Stack
 
 - **Frontend:** React, TypeScript, Vite
-- **Backend & Data:** Supabase (PostgreSQL, Authentication, Storage, Row Level Security)
+- **Local-First MVP Persistence (Stages 3–4):** Browser storage & `IndexedDB` (zero cloud setup required)
+- **Cloud Backend & Multi-User Data (Stage 5+):** Supabase (PostgreSQL, Authentication, Storage, Row Level Security)
 
-This stack is the agreed baseline documented in [ADR-001](docs/decisions/ADR-001-tech-stack.md). Implementation details remain open for refinement as the MVP is finalized.
+These decisions are documented in [ADR-001](docs/decisions/ADR-001-tech-stack.md) and [ADR-002](docs/decisions/ADR-002-local-first-mvp.md). Implementation details remain open for refinement as the MVP is built.
 
 ---
 
@@ -57,6 +58,7 @@ This stack is the agreed baseline documented in [ADR-001](docs/decisions/ADR-001
 - [Database Schema (Conceptual)](docs/DATABASE_SCHEMA.md) — Draft conceptual entities and relationships prior to SQL migrations.
 - [Security Plan](docs/SECURITY_PLAN.md) — Planned access control, RLS principles, and private storage rules.
 - [ADR-001: Tech Stack](docs/decisions/ADR-001-tech-stack.md) — Rationale and trade-offs for the planned stack.
+- [ADR-002: Local-First MVP](docs/decisions/ADR-002-local-first-mvp.md) — Decision to build local-first persistence before connecting Supabase.
 
 ### Planning, Setup & Contributing
 
