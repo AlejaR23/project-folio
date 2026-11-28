@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircleIcon, FolderIcon } from '../components/Icons';
+import { CheckCircleIcon, FolioMarkIcon, FolderIcon } from '../components/Icons';
 
 const WORKFLOW_STEPS = [
   {
@@ -35,85 +35,100 @@ export function HomePage() {
   }, []);
 
   return (
-    <>
-      <section className="hero-section">
-        <h1 className="hero-title">
-          Structured creative delivery and clear client approvals.
-        </h1>
-        <p className="hero-lead">
-          Folio brings projects, versioned updates, review requests, client feedback,
-          and approval decisions into one organized repository—separating the studio
-          workflow from scattered chats and ad-hoc file transfers.
-        </p>
+    <div className="entry-page">
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
 
-        <div className="btn-row">
-          <Link className="btn btn-primary" to="/workspace">
-            Open Designer Workspace
-          </Link>
-          <Link className="btn btn-secondary" to="/portal">
-            Open Client Portal
-          </Link>
-        </div>
-      </section>
+      <div className="entry-topbar">
+        <Link className="brand-link" to="/" translate="no">
+          <span className="brand-mark">
+            <FolioMarkIcon />
+          </span>
+          <span>Folio</span>
+        </Link>
+      </div>
 
-      <section className="spaces-split" aria-label="Product spaces">
-        <article className="space-panel">
-          <div>
-            <div className="space-panel-header">
-              <span className="space-icon">
-                <FolderIcon />
-              </span>
-              <h2>Designer Workspace</h2>
-            </div>
-            <p>
-              Organize active client Projects, upload Updates with identifiable
-              Versions, manage Project Members, and trigger Submit for Review.
-            </p>
-          </div>
-          <div className="btn-row">
-            <Link className="btn btn-secondary" to="/workspace">
-              Enter Workspace
-            </Link>
-          </div>
-        </article>
+      <main id="main-content" className="entry-main">
+        <section className="hero-section">
+          <h1 className="hero-title">
+            Structured creative delivery and clear client approvals.
+          </h1>
+          <p className="hero-lead">
+            Choose a space to enter. Folio separates the studio workspace where
+            designers prepare Updates and Versions from the private Client Portal where
+            clients review deliverables and record decisions.
+          </p>
+        </section>
 
-        <article className="space-panel">
-          <div>
-            <div className="space-panel-header">
-              <span className="space-icon">
-                <CheckCircleIcon />
-              </span>
-              <h2>Client Portal</h2>
-            </div>
-            <p>
-              Access authorized Projects only, inspect submitted Versions, leave
-              contextual Feedback, and record Request Changes or Approve decisions.
-            </p>
-          </div>
-          <div className="btn-row">
-            <Link className="btn btn-secondary" to="/portal">
-              Enter Portal
-            </Link>
-          </div>
-        </article>
-      </section>
-
-      <section className="workflow-section" aria-labelledby="workflow-heading">
-        <h2 id="workflow-heading" className="workflow-heading">
-          How the creative review cycle works
-        </h2>
-        <ol className="workflow-list">
-          {WORKFLOW_STEPS.map((item) => (
-            <li key={item.step} className="workflow-item">
-              <span className="workflow-step-num tabular-nums">{item.step}</span>
-              <div>
-                <strong>{item.title}</strong>
-                <p>{item.description}</p>
+        <section className="spaces-split" aria-label="Choose a Folio space">
+          <article className="space-panel">
+            <div>
+              <div className="space-panel-header">
+                <span className="space-icon">
+                  <FolderIcon />
+                </span>
+                <h2>Designer Workspace</h2>
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-    </>
+              <p>
+                Organize client Projects, attach creative files to versioned Updates,
+                and trigger Submit for Review.
+              </p>
+            </div>
+            <div className="btn-row">
+              <Link className="btn btn-primary" to="/workspace">
+                Enter Designer Workspace
+              </Link>
+            </div>
+          </article>
+
+          <article className="space-panel">
+            <div>
+              <div className="space-panel-header">
+                <span className="space-icon">
+                  <CheckCircleIcon />
+                </span>
+                <h2>Client Portal</h2>
+              </div>
+              <p>
+                Inspect submitted Versions for authorized Projects, share Feedback, and
+                record Request Changes or Approve.
+              </p>
+            </div>
+            <div className="btn-row">
+              <Link className="btn btn-secondary" to="/portal">
+                Enter Client Portal
+              </Link>
+            </div>
+          </article>
+        </section>
+
+        <section className="workflow-section" aria-labelledby="workflow-heading">
+          <h2 id="workflow-heading" className="workflow-heading">
+            How the creative review cycle works
+          </h2>
+          <ol className="workflow-list">
+            {WORKFLOW_STEPS.map((item) => (
+              <li key={item.step} className="workflow-item">
+                <span className="workflow-step-num tabular-nums">{item.step}</span>
+                <div>
+                  <strong>{item.title}</strong>
+                  <p>{item.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <span>
+            <strong translate="no">Folio</strong> — Local-First Creative Repository
+          </span>
+          <span>Stage 3 · Select a space to begin</span>
+        </div>
+      </footer>
+    </div>
   );
 }

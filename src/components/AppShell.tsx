@@ -1,19 +1,110 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FolioMarkIcon } from './Icons';
+import { useTheme } from '../lib/useTheme';
+import {
+  CheckCircleIcon,
+  CloseIcon,
+  FolioMarkIcon,
+  FolderIcon,
+  MenuIcon,
+  MessageSquareIcon,
+  MoonIcon,
+  SettingsIcon,
+  SunIcon,
+  UserIcon,
+} from './Icons';
+
+export type ShellMode = 'designer' | 'client';
 
 interface AppShellProps {
+  mode: ShellMode;
   children: ReactNode;
 }
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Overview' },
-  { to: '/workspace', label: 'Designer Workspace' },
-  { to: '/portal', label: 'Client Portal' },
+interface NavItem {
+  to: string;
+  label: string;
+  icon: ComponentType;
+  isActive: (pathname: string, search: string) => boolean;
+}
+
+const DESIGNER_NAV_ITEMS: NavItem[] = [
+  {
+    to: '/workspace',
+    label: 'Projects',
+    icon: FolderIcon,
+    isActive: (pathname) => pathname === '/workspace',
+  },
 ];
 
-export function AppShell({ children }: AppShellProps) {
-  const { pathname } = useLocation();
+const CLIENT_NAV_ITEMS: NavItem[] = [
+  {
+    to: '/portal?tab=assigned',
+    label: 'Assigned Projects',
+    icon: FolderIcon,
+    isActive: (pathname, search) => {
+      if (pathname !== '/portal') return false;
+      const tab = new URLSearchParams(search).get('tab');
+      return !tab || tab === 'assigned';
+    },
+  },
+  {
+    to: '/portal?tab=pending',
+    label: 'Pending Reviews',
+    icon: MessageSquareIcon,
+    isActive: (pathname, search) =>
+      pathname === '/portal' && new URLSearchParams(search).get('tab') === 'pending',
+  },
+  {
+    to: '/portal?tab=history',
+    label: 'Decision History',
+    icon: CheckCircleIcon,
+    isActive: (pathname, search) =>
+      pathname === '/portal' && new URLSearchParams(search).get('tab') === 'history',
+  },
+];
+
+export function AppShell({ mode, children }: AppShellProps) {
+  const { pathname, search } = useLocation();
+  const { theme, toggleTheme } = useTheme();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isDark = theme === 'dark';
+
+  const basePath = mode === 'designer' ? '/workspace' : '/portal';
+  const spaceLabel = mode === 'designer' ? 'Designer Workspace' : 'Client Portal';
+  const primaryItems = mode === 'designer' ? DESIGNER_NAV_ITEMS : CLIENT_NAV_ITEMS;
+
+  const utilityItems: NavItem[] = [
+    {
+      to: `${basePath}/profile`,
+      label: 'Profile',
+      icon: UserIcon,
+      isActive: (p) => p === `${basePath}/profile`,
+    },
+    {
+      to: `${basePath}/settings`,
+      label: 'Settings',
+      icon: SettingsIcon,
+      isActive: (p) => p === `${basePath}/settings`,
+    },
+  ];
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname, search]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return;
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
   return (
     <div className="app-shell">
@@ -21,45 +112,117 @@ export function AppShell({ children }: AppShellProps) {
         Skip to content
       </a>
 
-      <header className="site-header">
-        <div className="site-header-inner">
-          <Link className="brand-link" to="/" translate="no">
-            <span className="brand-mark">
-              <FolioMarkIcon />
-            </span>
-            <span>Folio</span>
-          </Link>
+      {/* Mobile drawer trigger bar (hidden on desktop) */}
+      <div className="mobile-topbar">
+        <Link className="brand-link" to={basePath} translate="no">
+          <span className="brand-mark">
+            <FolioMarkIcon />
+          </span>
+          <span>Folio</span>
+        </Link>
 
-          <nav className="main-nav" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => {
-              const isCurrent = pathname === item.to;
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="app-sidebar"
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+        >
+          {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
+          <span>Menu</span>
+        </button>
+      </div>
+
+      {mobileMenuOpen ? (
+        <div
+          className="sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      ) : null}
+
+      <aside
+        id="app-sidebar"
+        className={`app-sidebar ${mobileMenuOpen ? 'app-sidebar--open' : ''}`}
+        aria-label={`${spaceLabel} sidebar`}
+      >
+        <div>
+          <div className="sidebar-brand-row">
+            <Link className="brand-link" to={basePath} translate="no">
+              <span className="brand-mark">
+                <FolioMarkIcon />
+              </span>
+              <span>Folio</span>
+            </Link>
+            <div className="sidebar-context-label">{spaceLabel}</div>
+          </div>
+
+          <nav className="sidebar-nav" aria-label={`${spaceLabel} navigation`}>
+            {primaryItems.map((item) => {
+              const Icon = item.icon;
+              const isCurrent = item.isActive(pathname, search);
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="nav-link"
+                  className="sidebar-link"
                   aria-current={isCurrent ? 'page' : undefined}
                 >
-                  {item.label}
+                  <Icon />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
         </div>
-      </header>
 
-      <main id="main-content" className="main-content">
-        {children}
-      </main>
+        <div className="sidebar-bottom">
+          <nav className="sidebar-nav" aria-label="Account and preferences">
+            {utilityItems.map((item) => {
+              const Icon = item.icon;
+              const isCurrent = item.isActive(pathname, search);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="sidebar-link"
+                  aria-current={isCurrent ? 'page' : undefined}
+                >
+                  <Icon />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
 
-      <footer className="site-footer">
-        <div className="site-footer-inner">
-          <span>
-            <strong translate="no">Folio</strong> — Application Foundation Shell
-          </span>
-          <span>Stage 2 · Backend &amp; Supabase auth scheduled in Stage 3</span>
+          <button
+            type="button"
+            className="sidebar-theme-btn"
+            onClick={toggleTheme}
+            aria-pressed={isDark}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? <SunIcon /> : <MoonIcon />}
+            <span>{isDark ? 'Light mode' : 'Dark mode'}</span>
+          </button>
         </div>
-      </footer>
+      </aside>
+
+      <div className="main-column">
+        <main id="main-content" className="main-content">
+          {children}
+        </main>
+
+        <footer className="site-footer">
+          <div className="site-footer-inner">
+            <span>
+              <strong translate="no">Folio</strong> — {spaceLabel}
+            </span>
+            <span>Stage 3 · Stored locally in your browser (IndexedDB)</span>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

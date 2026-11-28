@@ -1,16 +1,29 @@
-:root {
-  --color-bg: #f8f9fa;
+:root,
+[data-theme='light'] {
+  --color-bg: #f6f7f9;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f1f3f5;
-  --color-ink: #141923;
-  --color-ink-muted: #4b5565;
-  --color-border: #e2e6ec;
+  --color-surface-subtle: #eef1f5;
+  --color-ink: #111827;
+  --color-ink-muted: #4b5563;
+  --color-border: #dfe4ec;
+  --color-border-strong: #c8d0dc;
+
   --color-accent: #1d4ed8;
   --color-accent-hover: #1e40af;
   --color-accent-ink: #ffffff;
   --color-accent-tint: #eff6ff;
+  --color-accent-text: #1d4ed8;
+
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  --color-status-draft-bg: #eef1f5;
+  --color-status-draft-ink: #374151;
   --color-status-pending-bg: #fef3c7;
   --color-status-pending-ink: #92400e;
+  --color-status-changes-bg: #ffe4e6;
+  --color-status-changes-ink: #9f1239;
   --color-status-approved-bg: #d1fae5;
   --color-status-approved-ink: #065f46;
 
@@ -21,6 +34,39 @@
   --radius-md: 10px;
   --radius-lg: 14px;
 
-  --shadow-subtle: 0 1px 2px rgba(20, 25, 35, 0.05);
-  --container-max: 1120px;
+  --shadow-subtle: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --shadow-elevated: 0 12px 32px rgba(17, 24, 39, 0.14);
+  --page-gutter: clamp(1rem, 2.5vw, 2.25rem);
+}
+
+[data-theme='dark'] {
+  --color-bg: #0f131a;
+  --color-surface: #161b24;
+  --color-surface-subtle: #1e2532;
+  --color-ink: #f3f4f6;
+  --color-ink-muted: #9ca3af;
+  --color-border: #2a3241;
+  --color-border-strong: #394458;
+
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-ink: #ffffff;
+  --color-accent-tint: rgba(59, 130, 246, 0.16);
+  --color-accent-text: #93c5fd;
+
+  --color-danger: #f87171;
+  --color-danger-bg: rgba(239, 68, 68, 0.14);
+  --color-danger-border: rgba(248, 113, 113, 0.35);
+
+  --color-status-draft-bg: #1e2532;
+  --color-status-draft-ink: #d1d5db;
+  --color-status-pending-bg: rgba(245, 158, 11, 0.16);
+  --color-status-pending-ink: #fcd34d;
+  --color-status-changes-bg: rgba(244, 63, 94, 0.16);
+  --color-status-changes-ink: #fda4af;
+  --color-status-approved-bg: rgba(16, 185, 129, 0.16);
+  --color-status-approved-ink: #6ee7b7;
+
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-elevated: 0 18px 40px rgba(0, 0, 0, 0.45);
 }
