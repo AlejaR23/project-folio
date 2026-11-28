@@ -8,21 +8,21 @@ Use this document as the single source of truth for terminology across `README.m
 
 ## Concept Mapping
 
-| GitHub Concept | Folio Concept | How It Is Used |
-|---|---|---|
-| Repository | **Project** | A space for creative work and collaboration with a client. |
-| Branch | *No MVP equivalent* | Do not introduce Git branches into the user experience. Parallel creative directions may be considered later. |
-| Commit | **Version** | An identifiable record of a creative submission. Do not expose commits to users. |
-| Pull request | **Review Request** | A specific version submitted by the designer for client feedback or approval. |
-| Create pull request | **Submit for Review** | The designer action that starts a review round. |
-| Code review | **Client Review** | The client reviews the submitted files and responds to the work. |
-| Review comment | **Feedback** | A comment associated with a project or submission. Annotations on specific parts of a file can be defined later. |
-| Request changes | **Request Changes** | A client decision indicating that the submission needs revision. |
-| Approve | **Approve** | A client decision about a specific version. |
-| Diff | **Version Comparison** | Comparing one submission with another, if this capability is added later. |
-| Merge | *No direct equivalent* | Approval does not merge files or versions. It may mark a version as approved. |
-| Release | **Final Delivery** | Deliverables identified by the designer as final, if this feature is included in the product. |
-| Collaborator | **Project Member** | A designer, client, or other person with authorized access to the project. |
+| GitHub Concept      | Folio Concept          | How It Is Used                                                                                                   |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Repository          | **Project**            | A space for creative work and collaboration with a client.                                                       |
+| Branch              | _No MVP equivalent_    | Do not introduce Git branches into the user experience. Parallel creative directions may be considered later.    |
+| Commit              | **Version**            | An identifiable record of a creative submission. Do not expose commits to users.                                 |
+| Pull request        | **Review Request**     | A specific version submitted by the designer for client feedback or approval.                                    |
+| Create pull request | **Submit for Review**  | The designer action that starts a review round.                                                                  |
+| Code review         | **Client Review**      | The client reviews the submitted files and responds to the work.                                                 |
+| Review comment      | **Feedback**           | A comment associated with a project or submission. Annotations on specific parts of a file can be defined later. |
+| Request changes     | **Request Changes**    | A client decision indicating that the submission needs revision.                                                 |
+| Approve             | **Approve**            | A client decision about a specific version.                                                                      |
+| Diff                | **Version Comparison** | Comparing one submission with another, if this capability is added later.                                        |
+| Merge               | _No direct equivalent_ | Approval does not merge files or versions. It may mark a version as approved.                                    |
+| Release             | **Final Delivery**     | Deliverables identified by the designer as final, if this feature is included in the product.                    |
+| Collaborator        | **Project Member**     | A designer, client, or other person with authorized access to the project.                                       |
 
 ---
 
@@ -50,13 +50,13 @@ Use **Review Request** as the concept name and **Submit for Review** for the act
 5. If changes are requested, the designer prepares another **Version** and may start a new **Review Request**.
 6. **Approval** must be associated with the reviewed **Version** so the project history shows exactly what was approved.
 
-*(Note: This workflow is documented as a product proposal during the repository foundation stage and is not yet implemented.)*
+_(Note: This workflow is documented as a product proposal during the repository foundation stage and is not yet implemented.)_
 
 ---
 
 ## Language & Scope Rules
 
-- **Avoid Git-specific technical terms** such as *branch*, *commit*, *merge*, and *pull request* in the client-facing interface.
+- **Avoid Git-specific technical terms** such as _branch_, _commit_, _merge_, and _pull request_ in the client-facing interface.
 - **Do not describe Folio** as a tool that automatically modifies or merges creative files.
 - **Do not confuse** Folio’s GitHub source-code repository (`project-folio`) with the creative **Projects** that designers and clients manage inside Folio.
 - **Keep undecided details open**, including client invitations, file-level annotations, visual version comparison, and final deliveries.
