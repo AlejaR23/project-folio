@@ -1,28 +1,61 @@
 # Setup Guide
 
-> **Notice:** Folio is currently in the **Repository Foundation** stage. The Vite + React + TypeScript application has **not** been initialized yet, so there are no `npm` scripts, dev servers, or build commands to run at this stage. This guide will be updated once the application foundation stage begins.
+> **Current Stage:** Stage 2 — Application Foundation.  
+> The Vite + React + TypeScript application shell is initialized with routing between the **Designer Workspace** and **Client Portal**. Supabase backend, authentication, and database persistence are scheduled for Stage 3.
 
 ---
 
-## Planned Local Prerequisites
-
-When application development begins, contributors will need:
+## Prerequisites
 
 1. **Git** — For version control and branch-based collaboration.
-2. **Node.js (LTS)** and **npm** — For running Vite, TypeScript, and frontend tooling.
-3. **A code editor** (such as VS Code) — With TypeScript support enabled.
-4. **Supabase account / CLI (future backend stage)** — Required later when setting up PostgreSQL, Authentication, Storage, and Row Level Security (RLS).
+2. **Bun** (v1.x) or **Node.js (LTS) + npm** — JavaScript runtime and package manager (this project currently uses `bun` locally with `bun.lock`).
+3. **A code editor** (such as VS Code) — With TypeScript and ESLint support enabled.
+4. **Supabase account / CLI (Stage 3)** — Needed later when configuring PostgreSQL, Authentication, Storage, and Row Level Security (RLS).
 
 ---
 
-## Future Environment Configuration
+## Local Development Commands
 
-Environment variable templates are tracked in [`.env.example`](.env.example). Once the Vite application is initialized:
+Install dependencies:
 
-1. Copy `.env.example` to `.env.local` (which is ignored by Git via [`.gitignore`](.gitignore)).
+```bash
+bun install
+```
+
+Start the local development server:
+
+```bash
+bun run dev
+```
+
+Verify code quality and build:
+
+```bash
+bun run typecheck
+bun run lint
+bun run format:check
+bun run build
+```
+
+Format source files with Prettier:
+
+```bash
+bun run format
+```
+
+_(If you run with `npm` instead of `bun`, replace `bun install` with `npm install` and `bun run <script>` with `npm run <script>`.)_
+
+---
+
+## Environment Configuration (For Stage 3+)
+
+Environment variable templates are tracked in [`.env.example`](.env.example). When Supabase integration begins in Stage 3:
+
+1. Copy `.env.example` to `.env.local` (ignored by Git via [`.gitignore`](.gitignore)).
 2. Fill in the non-privileged Supabase project URL and public/anon key for local development.
 
 **Critical Security Rule:**
+
 - Never commit `.env`, `.env.local`, or any file containing real credentials.
 - In Vite, every variable prefixed with `VITE_` is bundled into client-side JavaScript and exposed to the browser. **Never** place a Supabase `service_role` key or any privileged secret in a `VITE_` variable.
 
@@ -30,18 +63,10 @@ Environment variable templates are tracked in [`.env.example`](.env.example). On
 
 ## Recommended GitHub Repository Settings
 
-When setting up the remote GitHub repository (`project-folio`):
+Repository: `project-folio`
 
-- **Repository name:** `project-folio`
 - **Default branch:** `main`
 - **Issues:** Enabled (using the templates in `.github/ISSUE_TEMPLATE/`).
-- **GitHub Projects:** Optional, useful for organizing the roadmap and MVP backlog.
-- **Wiki & Discussions:** Not needed at the start; keep product decisions versioned in `docs/`.
-- **License:** Leave undecided/unadded until code-sharing and licensing terms are finalized.
-- **Visibility:** Confirm with the repository owner whether to start as private or public based on project preferences.
-
----
-
-## Next Stage
-
-Before initializing Vite or connecting Supabase, review the foundation documents listed in [`README.md`](README.md) and confirm the open decisions in [`docs/MVP_SCOPE.md`](docs/MVP_SCOPE.md).
+- **CI:** Automated checks run on pushes and pull requests to `main` via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- **Wiki:** Disabled; keep project decisions versioned in `docs/`.
+- **License:** Undecided until licensing terms are finalized.

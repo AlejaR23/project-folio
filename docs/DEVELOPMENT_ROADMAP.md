@@ -4,31 +4,31 @@ This roadmap organizes Folio’s development into incremental stages so product 
 
 ---
 
-## Stage 1: Repository Foundation *(Current Stage)*
+## Stage 1: Repository Foundation _(Completed)_
 
 **Goal:** Establish shared product terminology, documentation, repository hygiene, and GitHub collaboration templates before writing application code.
 
 - [x] Define product model and shared vocabulary (`docs/PRODUCT_LANGUAGE.md`).
 - [x] Document brief, proposed MVP scope, and text-based user flows.
 - [x] Document planned stack (`ADR-001`), high-level architecture, conceptual schema, and security plan.
-- [ ] Review all foundation documents and resolve key open MVP decisions (client onboarding, agency roles, file limits).
-- [ ] Confirm GitHub repository setup (`project-folio`).
+- [x] Create GitHub repository (`project-folio`) and publish initial foundation docs.
+- [ ] Refine remaining open MVP product decisions before Stage 3/4 implementation (client onboarding, agency roles, file limits).
 
 ---
 
-## Stage 2: Application Foundation
+## Stage 2: Application Foundation _(Completed)_
 
 **Goal:** Initialize the frontend workspace cleanly without prematurely coupling unfinished backend logic.
 
-- [ ] Initialize Vite + React + TypeScript project structure (`src/`, `package.json`, `tsconfig.json`).
-- [ ] Configure linting, formatting, and type-checking scripts.
-- [ ] Update `SETUP.md` with verified local run/build commands.
-- [ ] Set up a basic CI workflow (type-check, lint, build) once verifiable commands exist.
-- [ ] Create basic routing skeleton separating **Designer Workspace** and **Client Portal** shells.
+- [x] Initialize Vite + React + TypeScript project structure (`src/`, `package.json`, `tsconfig.json`).
+- [x] Configure linting, formatting, and type-checking scripts.
+- [x] Update `SETUP.md` with verified local run/build commands.
+- [x] Set up a basic CI workflow (type-check, lint, format check, build).
+- [x] Create basic routing skeleton separating **Designer Workspace** and **Client Portal** shells.
 
 ---
 
-## Stage 3: Backend & Security Foundation
+## Stage 3: Backend & Security Foundation _(Next)_
 
 **Goal:** Set up Supabase safely with database schema, authentication, private storage, and RLS before building full UI features.
 

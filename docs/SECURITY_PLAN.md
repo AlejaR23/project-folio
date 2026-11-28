@@ -34,6 +34,7 @@
 ## Security Verification Plan (Future Stages)
 
 Before deploying any MVP to real users, verify:
+
 - [ ] RLS enabled on 100% of public schema tables (no unrestricted default tables).
 - [ ] Positive and negative access tests: verify a user who is **not** a `project_member` receives zero rows and cannot read/upload/delete storage objects for that project.
 - [ ] Role boundary tests: verify a client cannot alter a designer's submitted `Version` history or delete another user's records.

@@ -8,7 +8,7 @@
 
 1. The designer signs in and enters their **Designer Workspace**.
 2. The designer creates a new **Project** (for example, providing a project name, client name, and brief description).
-3. The designer adds or invites the authorized client as a **Project Member** *(exact invitation mechanism—email invite, link, or account creation—is an open decision)*.
+3. The designer adds or invites the authorized client as a **Project Member** _(exact invitation mechanism—email invite, link, or account creation—is an open decision)_.
 4. Only authorized **Project Members** can view the project and its files.
 
 ---
@@ -47,6 +47,6 @@
 
 ## Open Flow Questions
 
-- Can a designer save an **Update** as a private draft before selecting **Submit for Review**? *(Proposed: yes, so clients only see finished submissions—to be confirmed in MVP refinement.)*
+- Can a designer save an **Update** as a private draft before selecting **Submit for Review**? _(Proposed: yes, so clients only see finished submissions—to be confirmed in MVP refinement.)_
 - Can a designer edit or withdraw a **Review Request** after submitting if a wrong file was attached?
 - How should multiple client **Project Members** coordinate if one leaves **Feedback** and another clicks **Approve**?

@@ -1,9 +1,9 @@
 ---
 name: Feature Request
 about: Suggest a capability or improvement for Folio
-title: "[Feature]: "
+title: '[Feature]: '
 labels: enhancement
-assignees: ""
+assignees: ''
 ---
 
 ## Problem to Solve

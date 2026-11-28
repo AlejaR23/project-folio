@@ -1,9 +1,9 @@
 ---
 name: Bug Report
 about: Report an unexpected issue or defect in Folio
-title: "[Bug]: "
+title: '[Bug]: '
 labels: bug
-assignees: ""
+assignees: ''
 ---
 
 ## What Happened

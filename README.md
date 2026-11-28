@@ -2,8 +2,8 @@
 
 **Folio** is a creative project repository and client review platform. It helps creative professionals organize project work, share versioned updates, collect client feedback, and record clear approvals in one structured workspace.
 
-> **Current Status:** Repository Foundation Stage.  
-> The application has **not** been implemented yet, Vite has not been initialized, and Supabase services are not connected. The files in this repository currently establish the product model, architecture direction, security principles, and development roadmap.
+> **Current Status:** Stage 2 — Application Foundation.  
+> The Vite + React + TypeScript application shell and routing skeleton (**Overview**, **Designer Workspace**, **Client Portal**) are initialized along with linting, formatting, type-checking, and CI. Supabase services (Auth, PostgreSQL, Storage, RLS) are not connected yet and begin in Stage 3.
 
 ---
 
@@ -45,18 +45,21 @@ This stack is the agreed baseline documented in [ADR-001](docs/decisions/ADR-001
 ## Documentation Index
 
 ### Product & Workflow
+
 - [Product Brief](docs/PRODUCT_BRIEF.md) — Problem statement, intended users, value proposition, and product goals.
 - [Product Language](docs/PRODUCT_LANGUAGE.md) — Shared terminology, GitHub-inspired concept mapping, and scope rules.
 - [MVP Scope](docs/MVP_SCOPE.md) — Proposed MVP capabilities separated from deferred features and open decisions.
 - [User Flows](docs/USER_FLOWS.md) — Text-based walkthroughs for designer and client workflows.
 
 ### Architecture, Data & Security
+
 - [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md) — High-level responsibilities for React/Vite and Supabase.
 - [Database Schema (Conceptual)](docs/DATABASE_SCHEMA.md) — Draft conceptual entities and relationships prior to SQL migrations.
 - [Security Plan](docs/SECURITY_PLAN.md) — Planned access control, RLS principles, and private storage rules.
 - [ADR-001: Tech Stack](docs/decisions/ADR-001-tech-stack.md) — Rationale and trade-offs for the planned stack.
 
 ### Planning, Setup & Contributing
+
 - [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md) — Phased plan from repository foundation to deployment.
 - [Learning Guide](docs/LEARNING_GUIDE.md) — Ordered concepts to learn alongside building Folio.
 - [Setup Guide](SETUP.md) — Prerequisites, environment variable rules, and recommended repository settings.
