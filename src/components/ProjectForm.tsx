@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import type { CreateProjectInput } from '../types/folio';
 
 interface ProjectFormProps {
+  initialClientName?: string;
   onSubmit: (input: CreateProjectInput) => Promise<void>;
   onCancel?: () => void;
 }
@@ -11,9 +12,14 @@ interface FieldErrors {
   clientName?: string;
 }
 
-export function ProjectForm({ onSubmit, onCancel }: ProjectFormProps) {
+export function ProjectForm({
+  initialClientName = '',
+  onSubmit,
+  onCancel,
+}: ProjectFormProps) {
   const [title, setTitle] = useState('');
-  const [clientName, setClientName] = useState('');
+  const [clientName, setClientName] = useState(initialClientName);
+  const [dueDate, setDueDate] = useState('');
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -52,6 +58,7 @@ export function ProjectForm({ onSubmit, onCancel }: ProjectFormProps) {
         title: trimmedTitle,
         clientName: trimmedClient,
         description: description.trim(),
+        dueDate: dueDate || undefined,
       });
     } finally {
       setIsSaving(false);
@@ -69,52 +76,68 @@ export function ProjectForm({ onSubmit, onCancel }: ProjectFormProps) {
         ) : null}
       </div>
 
-      <div className="form-field">
-        <label className="form-label" htmlFor="project-title-input">
-          Project name
-        </label>
-        <input
-          ref={titleRef}
-          id="project-title-input"
-          name="projectTitle"
-          type="text"
-          className="input-control"
-          placeholder="Brand Identity Refresh…"
-          autoComplete="off"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          aria-invalid={Boolean(errors.title)}
-          aria-describedby={errors.title ? 'project-title-error' : undefined}
-        />
-        {errors.title ? (
-          <p id="project-title-error" className="field-error" aria-live="polite">
-            {errors.title}
-          </p>
-        ) : null}
+      <div className="form-row-2">
+        <div className="form-field">
+          <label className="form-label" htmlFor="project-title-input">
+            Project name
+          </label>
+          <input
+            ref={titleRef}
+            id="project-title-input"
+            name="projectTitle"
+            type="text"
+            className="input-control"
+            placeholder="Brand Identity Refresh…"
+            autoComplete="off"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            aria-invalid={Boolean(errors.title)}
+            aria-describedby={errors.title ? 'project-title-error' : undefined}
+          />
+          {errors.title ? (
+            <p id="project-title-error" className="field-error" aria-live="polite">
+              {errors.title}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="form-field">
+          <label className="form-label" htmlFor="project-client-input">
+            Client or brand
+          </label>
+          <input
+            ref={clientRef}
+            id="project-client-input"
+            name="clientName"
+            type="text"
+            className="input-control"
+            placeholder="Northwind Studio…"
+            autoComplete="off"
+            value={clientName}
+            onChange={(e) => setClientName(e.target.value)}
+            aria-invalid={Boolean(errors.clientName)}
+            aria-describedby={errors.clientName ? 'project-client-error' : undefined}
+          />
+          {errors.clientName ? (
+            <p id="project-client-error" className="field-error" aria-live="polite">
+              {errors.clientName}
+            </p>
+          ) : null}
+        </div>
       </div>
 
-      <div className="form-field">
-        <label className="form-label" htmlFor="project-client-input">
-          Client or brand
+      <div className="form-field" style={{ maxWidth: '280px' }}>
+        <label className="form-label" htmlFor="project-due-input">
+          Target delivery date (optional)
         </label>
         <input
-          ref={clientRef}
-          id="project-client-input"
-          name="clientName"
-          type="text"
+          id="project-due-input"
+          name="dueDate"
+          type="date"
           className="input-control"
-          placeholder="Northwind Studio…"
-          autoComplete="off"
-          value={clientName}
-          onChange={(e) => setClientName(e.target.value)}
-          aria-invalid={Boolean(errors.clientName)}
-          aria-describedby={errors.clientName ? 'project-client-error' : undefined}
+          value={dueDate}
+          onChange={(e) => setDueDate(e.target.value)}
         />
-        {errors.clientName ? (
-          <p id="project-client-error" className="field-error" aria-live="polite">
-            {errors.clientName}
-          </p>
-        ) : null}
       </div>
 
       <div className="form-field">

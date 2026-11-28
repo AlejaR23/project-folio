@@ -2,13 +2,36 @@ export type ReviewStatus = 'pending' | 'changes_requested' | 'approved';
 
 export type ProjectBadgeStatus = 'draft' | ReviewStatus;
 
+export type CalendarEventKind = 'delivery' | 'update' | 'call' | 'note';
+
 export interface Project {
   id: string;
   title: string;
   clientName: string;
   description: string;
+  dueDate?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ClientAccount {
+  id: string;
+  name: string;
+  contactName: string;
+  email: string;
+  notes: string;
+  createdAt: string;
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  kind: CalendarEventKind;
+  date: string;
+  projectId?: string;
+  notes: string;
+  completed: boolean;
+  createdAt: string;
 }
 
 export interface DeliverableFileMeta {
@@ -52,6 +75,22 @@ export interface CreateProjectInput {
   title: string;
   clientName: string;
   description: string;
+  dueDate?: string;
+}
+
+export interface CreateClientInput {
+  name: string;
+  contactName: string;
+  email: string;
+  notes: string;
+}
+
+export interface CreateCalendarEventInput {
+  title: string;
+  kind: CalendarEventKind;
+  date: string;
+  projectId?: string;
+  notes: string;
 }
 
 export interface CreateUpdateInput {

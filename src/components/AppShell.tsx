@@ -2,16 +2,20 @@ import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../lib/useTheme';
 import {
+  CalendarIcon,
   CheckCircleIcon,
   CloseIcon,
   FolioMarkIcon,
   FolderIcon,
+  InboxIcon,
+  LayoutGridIcon,
   MenuIcon,
   MessageSquareIcon,
   MoonIcon,
   SettingsIcon,
   SunIcon,
   UserIcon,
+  UsersIcon,
 } from './Icons';
 
 export type ShellMode = 'designer' | 'client';
@@ -31,9 +35,33 @@ interface NavItem {
 const DESIGNER_NAV_ITEMS: NavItem[] = [
   {
     to: '/workspace',
+    label: 'Overview',
+    icon: LayoutGridIcon,
+    isActive: (pathname) => pathname === '/workspace',
+  },
+  {
+    to: '/workspace/projects',
     label: 'Projects',
     icon: FolderIcon,
-    isActive: (pathname) => pathname === '/workspace',
+    isActive: (pathname) => pathname === '/workspace/projects',
+  },
+  {
+    to: '/workspace/calendar',
+    label: 'Calendar',
+    icon: CalendarIcon,
+    isActive: (pathname) => pathname === '/workspace/calendar',
+  },
+  {
+    to: '/workspace/clients',
+    label: 'Clients',
+    icon: UsersIcon,
+    isActive: (pathname) => pathname === '/workspace/clients',
+  },
+  {
+    to: '/workspace/inbox',
+    label: 'Inbox',
+    icon: InboxIcon,
+    isActive: (pathname) => pathname === '/workspace/inbox',
   },
 ];
 
