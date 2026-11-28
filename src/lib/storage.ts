@@ -1,4 +1,8 @@
 import type {
+  CalendarEvent,
+  ClientAccount,
+  CreateCalendarEventInput,
+  CreateClientInput,
   CreateProjectInput,
   CreateUpdateInput,
   DeliverableFileMeta,
@@ -8,12 +12,14 @@ import type {
 } from '../types/folio';
 
 const DB_NAME = 'folio-local-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 const STORE_PROJECTS = 'projects';
 const STORE_UPDATES = 'updates';
 const STORE_REVIEWS = 'reviews';
 const STORE_BLOBS = 'file_blobs';
+const STORE_CLIENTS = 'clients';
+const STORE_EVENTS = 'calendar_events';
 
 function generateId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -27,6 +33,7 @@ export interface FolioStore {
   createProject(input: CreateProjectInput): Promise<Project>;
   deleteProject(projectId: string): Promise<void>;
   listProjectUpdates(projectId: string): Promise<UpdateVersion[]>;
+  listAllUpdates(): Promise<UpdateVersion[]>;
   createUpdate(input: CreateUpdateInput): Promise<{
     update: UpdateVersion;
     reviewRequest: ReviewRequest | null;
@@ -35,6 +42,13 @@ export interface FolioStore {
   listProjectReviews(projectId: string): Promise<ReviewRequest[]>;
   submitForReview(projectId: string, versionId: string): Promise<ReviewRequest>;
   getFileBlob(blobKey: string): Promise<Blob | null>;
+  listClients(): Promise<ClientAccount[]>;
+  createClient(input: CreateClientInput): Promise<ClientAccount>;
+  deleteClient(clientId: string): Promise<void>;
+  listCalendarEvents(): Promise<CalendarEvent[]>;
+  createCalendarEvent(input: CreateCalendarEventInput): Promise<CalendarEvent>;
+  toggleCalendarEventCompleted(eventId: string): Promise<CalendarEvent | null>;
+  deleteCalendarEvent(eventId: string): Promise<void>;
 }
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -56,6 +70,13 @@ function openDatabase(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORE_BLOBS)) {
         db.createObjectStore(STORE_BLOBS);
+      }
+      if (!db.objectStoreNames.contains(STORE_CLIENTS)) {
+        db.createObjectStore(STORE_CLIENTS, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(STORE_EVENTS)) {
+        const eventStore = db.createObjectStore(STORE_EVENTS, { keyPath: 'id' });
+        eventStore.createIndex('by_project', 'projectId', { unique: false });
       }
     };
 
@@ -100,6 +121,7 @@ export function createIndexedDbStore(): FolioStore {
         title: input.title.trim(),
         clientName: input.clientName.trim(),
         description: input.description.trim(),
+        dueDate: input.dueDate?.trim() || undefined,
         createdAt: now,
         updatedAt: now,
       };
@@ -115,17 +137,22 @@ export function createIndexedDbStore(): FolioStore {
     async deleteProject(projectId: string): Promise<void> {
       const db = await openDatabase();
 
-      // Gather updates and reviews first so we can also clean up stored file blobs.
-      const readTx = db.transaction([STORE_UPDATES, STORE_REVIEWS], 'readonly');
+      // Gather updates, reviews, and linked calendar events so associated records clean up.
+      const readTx = db.transaction(
+        [STORE_UPDATES, STORE_REVIEWS, STORE_EVENTS],
+        'readonly',
+      );
       const updateIndex = readTx.objectStore(STORE_UPDATES).index('by_project');
       const reviewIndex = readTx.objectStore(STORE_REVIEWS).index('by_project');
-      const [updates, reviews] = await Promise.all([
+      const eventIndex = readTx.objectStore(STORE_EVENTS).index('by_project');
+      const [updates, reviews, events] = await Promise.all([
         requestToPromise<UpdateVersion[]>(updateIndex.getAll(projectId)),
         requestToPromise<ReviewRequest[]>(reviewIndex.getAll(projectId)),
+        requestToPromise<CalendarEvent[]>(eventIndex.getAll(projectId)),
       ]);
 
       const writeTx = db.transaction(
-        [STORE_PROJECTS, STORE_UPDATES, STORE_REVIEWS, STORE_BLOBS],
+        [STORE_PROJECTS, STORE_UPDATES, STORE_REVIEWS, STORE_BLOBS, STORE_EVENTS],
         'readwrite',
       );
       writeTx.objectStore(STORE_PROJECTS).delete(projectId);
@@ -144,6 +171,11 @@ export function createIndexedDbStore(): FolioStore {
         reviewStore.delete(review.id);
       }
 
+      const eventStore = writeTx.objectStore(STORE_EVENTS);
+      for (const event of events) {
+        eventStore.delete(event.id);
+      }
+
       await transactionDone(writeTx);
       db.close();
     },
@@ -157,10 +189,19 @@ export function createIndexedDbStore(): FolioStore {
       return items.sort((a, b) => b.versionNumber - a.versionNumber);
     },
 
+    async listAllUpdates(): Promise<UpdateVersion[]> {
+      const db = await openDatabase();
+      const tx = db.transaction(STORE_UPDATES, 'readonly');
+      const items = await requestToPromise<UpdateVersion[]>(
+        tx.objectStore(STORE_UPDATES).getAll(),
+      );
+      db.close();
+      return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+
     async createUpdate(input: CreateUpdateInput) {
       const db = await openDatabase();
 
-      // Determine next sequential version number and read parent project.
       const readTx = db.transaction([STORE_PROJECTS, STORE_UPDATES], 'readonly');
       const project = await requestToPromise<Project | undefined>(
         readTx.objectStore(STORE_PROJECTS).get(input.projectId),
@@ -310,6 +351,99 @@ export function createIndexedDbStore(): FolioStore {
       db.close();
       return blob ?? null;
     },
+
+    async listClients(): Promise<ClientAccount[]> {
+      const db = await openDatabase();
+      const tx = db.transaction(STORE_CLIENTS, 'readonly');
+      const items = await requestToPromise<ClientAccount[]>(
+        tx.objectStore(STORE_CLIENTS).getAll(),
+      );
+      db.close();
+      return items.sort((a, b) => a.name.localeCompare(b.name));
+    },
+
+    async createClient(input: CreateClientInput): Promise<ClientAccount> {
+      const client: ClientAccount = {
+        id: generateId('cli'),
+        name: input.name.trim(),
+        contactName: input.contactName.trim(),
+        email: input.email.trim(),
+        notes: input.notes.trim(),
+        createdAt: new Date().toISOString(),
+      };
+      const db = await openDatabase();
+      const tx = db.transaction(STORE_CLIENTS, 'readwrite');
+      tx.objectStore(STORE_CLIENTS).put(client);
+      await transactionDone(tx);
+      db.close();
+      return client;
+    },
+
+    async deleteClient(clientId: string): Promise<void> {
+      const db = await openDatabase();
+      const tx = db.transaction(STORE_CLIENTS, 'readwrite');
+      tx.objectStore(STORE_CLIENTS).delete(clientId);
+      await transactionDone(tx);
+      db.close();
+    },
+
+    async listCalendarEvents(): Promise<CalendarEvent[]> {
+      const db = await openDatabase();
+      const tx = db.transaction(STORE_EVENTS, 'readonly');
+      const items = await requestToPromise<CalendarEvent[]>(
+        tx.objectStore(STORE_EVENTS).getAll(),
+      );
+      db.close();
+      return items.sort((a, b) => a.date.localeCompare(b.date));
+    },
+
+    async createCalendarEvent(input: CreateCalendarEventInput): Promise<CalendarEvent> {
+      const event: CalendarEvent = {
+        id: generateId('evt'),
+        title: input.title.trim(),
+        kind: input.kind,
+        date: input.date,
+        projectId: input.projectId || undefined,
+        notes: input.notes.trim(),
+        completed: false,
+        createdAt: new Date().toISOString(),
+      };
+      const db = await openDatabase();
+      const tx = db.transaction(STORE_EVENTS, 'readwrite');
+      tx.objectStore(STORE_EVENTS).put(event);
+      await transactionDone(tx);
+      db.close();
+      return event;
+    },
+
+    async toggleCalendarEventCompleted(eventId: string): Promise<CalendarEvent | null> {
+      const db = await openDatabase();
+      const readTx = db.transaction(STORE_EVENTS, 'readonly');
+      const existing = await requestToPromise<CalendarEvent | undefined>(
+        readTx.objectStore(STORE_EVENTS).get(eventId),
+      );
+      if (!existing) {
+        db.close();
+        return null;
+      }
+      const updated: CalendarEvent = {
+        ...existing,
+        completed: !existing.completed,
+      };
+      const writeTx = db.transaction(STORE_EVENTS, 'readwrite');
+      writeTx.objectStore(STORE_EVENTS).put(updated);
+      await transactionDone(writeTx);
+      db.close();
+      return updated;
+    },
+
+    async deleteCalendarEvent(eventId: string): Promise<void> {
+      const db = await openDatabase();
+      const tx = db.transaction(STORE_EVENTS, 'readwrite');
+      tx.objectStore(STORE_EVENTS).delete(eventId);
+      await transactionDone(tx);
+      db.close();
+    },
   };
 }
 
@@ -318,6 +452,8 @@ export function createMemoryStore(): FolioStore {
   const updates = new Map<string, UpdateVersion>();
   const reviews = new Map<string, ReviewRequest>();
   const blobs = new Map<string, Blob>();
+  const clients = new Map<string, ClientAccount>();
+  const events = new Map<string, CalendarEvent>();
 
   return {
     async listProjects() {
@@ -333,6 +469,7 @@ export function createMemoryStore(): FolioStore {
         title: input.title.trim(),
         clientName: input.clientName.trim(),
         description: input.description.trim(),
+        dueDate: input.dueDate?.trim() || undefined,
         createdAt: now,
         updatedAt: now,
       };
@@ -355,12 +492,23 @@ export function createMemoryStore(): FolioStore {
           reviews.delete(id);
         }
       }
+      for (const [id, event] of events.entries()) {
+        if (event.projectId === projectId) {
+          events.delete(id);
+        }
+      }
     },
 
     async listProjectUpdates(projectId) {
       return [...updates.values()]
         .filter((u) => u.projectId === projectId)
         .sort((a, b) => b.versionNumber - a.versionNumber);
+    },
+
+    async listAllUpdates() {
+      return [...updates.values()].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt),
+      );
     },
 
     async createUpdate(input) {
@@ -458,6 +606,63 @@ export function createMemoryStore(): FolioStore {
 
     async getFileBlob(blobKey) {
       return blobs.get(blobKey) ?? null;
+    },
+
+    async listClients() {
+      return [...clients.values()].sort((a, b) => a.name.localeCompare(b.name));
+    },
+
+    async createClient(input) {
+      const client: ClientAccount = {
+        id: generateId('cli'),
+        name: input.name.trim(),
+        contactName: input.contactName.trim(),
+        email: input.email.trim(),
+        notes: input.notes.trim(),
+        createdAt: new Date().toISOString(),
+      };
+      clients.set(client.id, client);
+      return client;
+    },
+
+    async deleteClient(clientId) {
+      clients.delete(clientId);
+    },
+
+    async listCalendarEvents() {
+      return [...events.values()].sort((a, b) => a.date.localeCompare(b.date));
+    },
+
+    async createCalendarEvent(input) {
+      const event: CalendarEvent = {
+        id: generateId('evt'),
+        title: input.title.trim(),
+        kind: input.kind,
+        date: input.date,
+        projectId: input.projectId || undefined,
+        notes: input.notes.trim(),
+        completed: false,
+        createdAt: new Date().toISOString(),
+      };
+      events.set(event.id, event);
+      return event;
+    },
+
+    async toggleCalendarEventCompleted(eventId) {
+      const existing = events.get(eventId);
+      if (!existing) {
+        return null;
+      }
+      const updated: CalendarEvent = {
+        ...existing,
+        completed: !existing.completed,
+      };
+      events.set(eventId, updated);
+      return updated;
+    },
+
+    async deleteCalendarEvent(eventId) {
+      events.delete(eventId);
     },
   };
 }

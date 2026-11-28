@@ -14,7 +14,7 @@ function renderAt(path: string) {
   );
 }
 
-describe('Folio Entry, Role Isolation & Workspace', () => {
+describe('Folio Entry, Role Isolation & Workspace Sections', () => {
   it('renders the entry page without a sidebar or theme toggle, and links to both spaces', () => {
     const { container } = renderAt('/');
 
@@ -45,7 +45,7 @@ describe('Folio Entry, Role Isolation & Workspace', () => {
     expect(text).not.toContain('merge');
   });
 
-  it('isolates Designer Workspace sidebar, toggles dark mode, and creates, submits, and deletes a project', async () => {
+  it('renders Designer Workspace Overview and all 5 sidebar sections with strict isolation', async () => {
     renderAt('/workspace');
 
     const sidebar = screen.getByLabelText('Designer Workspace sidebar');
@@ -57,24 +57,51 @@ describe('Folio Entry, Role Isolation & Workspace', () => {
       screen.queryByRole('link', { name: /Switch space/i }),
     ).not.toBeInTheDocument();
 
+    expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+      'href',
+      '/workspace',
+    );
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute(
+      'href',
+      '/workspace/projects',
+    );
+    expect(screen.getByRole('link', { name: 'Calendar' })).toHaveAttribute(
+      'href',
+      '/workspace/calendar',
+    );
+    expect(screen.getByRole('link', { name: 'Clients' })).toHaveAttribute(
+      'href',
+      '/workspace/clients',
+    );
+    expect(screen.getByRole('link', { name: 'Inbox' })).toHaveAttribute(
+      'href',
+      '/workspace/inbox',
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Overview' }),
+    ).toBeInTheDocument();
+
     const themeToggle = screen.getByRole('button', {
       name: /Switch to (dark|light) mode/i,
     });
     const initialPressed = themeToggle.getAttribute('aria-pressed');
     fireEvent.click(themeToggle);
     expect(themeToggle.getAttribute('aria-pressed')).not.toBe(initialPressed);
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute(
-      'href',
-      '/workspace/profile',
-    );
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
-      'href',
-      '/workspace/settings',
-    );
+  });
+
+  it('creates, updates, submits, checks Inbox/Clients/Calendar, and deletes a project', async () => {
+    renderAt('/workspace/projects');
+
+    expect(
+      screen.queryByRole('button', { name: 'New Project' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Filter projects…')).toBeInTheDocument();
 
     const createBtn = await screen.findByRole('button', {
-      name: /Create First Project/i,
+      name: 'Create New Project',
     });
+    expect(screen.queryByText(/Create your first Project/i)).not.toBeInTheDocument();
     fireEvent.click(createBtn);
 
     fireEvent.change(screen.getByLabelText('Project name'), {
@@ -115,12 +142,52 @@ describe('Folio Entry, Role Isolation & Workspace', () => {
       expect(screen.getAllByText('Pending Review').length).toBeGreaterThan(0);
     });
 
+    // Navigate to Inbox and confirm the Review Request links back to the project & version.
+    fireEvent.click(screen.getByRole('link', { name: 'Inbox' }));
+    const inboxItem = await screen.findByRole('link', {
+      name: /Hero typography study/i,
+    });
+    expect(inboxItem.getAttribute('href')).toContain('/workspace/projects?project=');
+    expect(inboxItem.getAttribute('href')).toContain('&version=');
+
+    // Navigate to Clients and confirm Kino Press appears in the directory.
+    fireEvent.click(screen.getByRole('link', { name: 'Clients' }));
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'Kino Press' }),
+    ).toBeInTheDocument();
+
+    // Navigate to Calendar and confirm monthly calendar controls, color options, and notes load.
+    fireEvent.click(screen.getByRole('link', { name: 'Calendar' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Calendar' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Month')).toBeInTheDocument();
+    expect(screen.getByLabelText('Year')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Studio Notes/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    fireEvent.change(screen.getByLabelText('Title'), {
+      target: { value: 'Client call' },
+    });
+    fireEvent.change(screen.getByLabelText(/Type & color/i), {
+      target: { value: 'call' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save to Calendar' }));
+    expect((await screen.findAllByText('Client call')).length).toBeGreaterThan(0);
+
+    // Clean up project via Projects view.
+    fireEvent.click(screen.getByRole('link', { name: 'Projects' }));
+    const projectCard = await screen.findByRole('button', {
+      name: /Editorial Microsite/i,
+    });
+    fireEvent.click(projectCard);
+
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete' }));
 
     await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: /Create First Project/i }),
+        screen.getByRole('button', { name: 'Create New Project' }),
       ).toBeInTheDocument();
     });
   });
@@ -149,7 +216,7 @@ describe('Folio Entry, Role Isolation & Workspace', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders scoped Profile and Settings pages inside Workspace', async () => {
+  it('renders scoped Profile and Settings pages inside Workspace and Portal', async () => {
     renderAt('/workspace/profile');
 
     expect(
