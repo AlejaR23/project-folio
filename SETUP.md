@@ -28,12 +28,13 @@ Start the local development server:
 bun run dev
 ```
 
-Verify code quality and build:
+Verify code quality, tests, and build:
 
 ```bash
 bun run typecheck
 bun run lint
 bun run format:check
+bun run test
 bun run build
 ```
 

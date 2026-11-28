@@ -26,6 +26,7 @@ pnpm-debug.log*
 coverage/
 .nyc_output/
 .cache/
+.vite/
 *.tsbuildinfo
 
 # Supabase local artifacts (for future backend setup)

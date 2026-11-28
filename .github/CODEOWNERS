@@ -1,0 +1,6 @@
+# The repository owner reviews all changes; critical workflow, configuration, and security paths
+# are called out explicitly so they are never merged by accident.
+* @AlejaR23
+/.github/ @AlejaR23
+/docs/SECURITY_PLAN.md @AlejaR23
+/docs/DATABASE_SCHEMA.md @AlejaR23
