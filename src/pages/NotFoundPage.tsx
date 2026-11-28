@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { FolioMarkIcon } from '../components/Icons';
 
 export function NotFoundPage() {
   useEffect(() => {
@@ -7,23 +8,30 @@ export function NotFoundPage() {
   }, []);
 
   return (
-    <section className="shell-panel">
-      <h1>Page not found</h1>
-      <p className="shell-panel-desc">
-        The route you requested does not exist in Folio. Choose one of the main spaces
-        below to continue.
-      </p>
-      <div className="btn-row" style={{ marginTop: '1.25rem' }}>
-        <Link className="btn btn-primary" to="/">
-          Go to Overview
-        </Link>
-        <Link className="btn btn-secondary" to="/workspace">
-          Designer Workspace
-        </Link>
-        <Link className="btn btn-secondary" to="/portal">
-          Client Portal
+    <div className="entry-page">
+      <div className="entry-topbar">
+        <Link className="brand-link" to="/" translate="no">
+          <span className="brand-mark">
+            <FolioMarkIcon />
+          </span>
+          <span>Folio</span>
         </Link>
       </div>
-    </section>
+
+      <main id="main-content" className="entry-main">
+        <section className="panel-card">
+          <h1>Page not found</h1>
+          <p className="shell-subtitle">
+            The route you requested does not exist in Folio. Return to the entrance to
+            choose your space.
+          </p>
+          <div className="btn-row" style={{ marginTop: '1.25rem' }}>
+            <Link className="btn btn-primary" to="/">
+              Back to Folio Entry
+            </Link>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }
