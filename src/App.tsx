@@ -5,17 +5,23 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { PortalPage } from './pages/PortalPage';
 import { WorkspacePage } from './pages/WorkspacePage';
 
+export function AppRoutes() {
+  return (
+    <AppShell>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/workspace" element={<WorkspacePage />} />
+        <Route path="/portal" element={<PortalPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </AppShell>
+  );
+}
+
 export function App() {
   return (
     <BrowserRouter>
-      <AppShell>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/workspace" element={<WorkspacePage />} />
-          <Route path="/portal" element={<PortalPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </AppShell>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

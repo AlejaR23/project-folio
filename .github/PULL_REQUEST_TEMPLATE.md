@@ -1,18 +1,33 @@
-## Summary
+### Summary
 
-Describe what this pull request changes and why.
+<!-- High-level executive summary and key points of the PR -->
 
-## Related Issue
+---
 
-- Related to # (or `Closes #`)
+### Motivation & Problems Solved
 
-## How It Was Reviewed / Checked
+<!-- Explicit breakdown: Problem detected -> Solution implemented for each change -->
 
-- [ ] Checked terminology against `docs/PRODUCT_LANGUAGE.md` (if documentation or UI copy changed)
-- [ ] Verified no `.env` files, secrets, credentials, or private client data are included
-- [ ] Described manual or automated checks performed:
-  -
+---
 
-## Notes for Reviewers
+### Detailed Changes
 
-Add any open questions, trade-offs, or follow-up items here.
+<!-- File-by-file detailed list with technical explanation of what was implemented -->
+
+---
+
+### Backend & Architectural Compliance
+
+<!-- Verification of scope and safety: database, RLS, Auth, Storage, secrets, and docs/PRODUCT_LANGUAGE.md compliance -->
+
+---
+
+### Verification & Testing
+
+<!-- Honest evidence of checks run: typecheck, lint, format:check, unit tests, build, and browser/responsive checks when applicable -->
+
+---
+
+### Suggestions for Future Enhancements (Non-Breaking)
+
+<!-- Optional, non-breaking value-add suggestions for the repository owner -->
