@@ -65,5 +65,6 @@ These decisions are documented in [ADR-001](docs/decisions/ADR-001-tech-stack.md
 - [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md) — Phased plan from repository foundation to deployment.
 - [Learning Guide](docs/LEARNING_GUIDE.md) — Ordered concepts to learn alongside building Folio.
 - [Setup Guide](SETUP.md) — Prerequisites, environment variable rules, and recommended repository settings.
-- [Contributing Guide](CONTRIBUTING.md) — Branch naming, pull request flow, and documentation conventions.
+- [Contributing Guide](CONTRIBUTING.md) — Quick rules for branching, checks, and Pull Requests.
+- [Collaborator & PR Guide](docs/COLLABORATOR_GUIDE.md) — Exhaustive guide on scope boundaries, required tests, PR structure, and review comments.
 - [Security Policy](SECURITY.md) — How to report security vulnerabilities privately.
