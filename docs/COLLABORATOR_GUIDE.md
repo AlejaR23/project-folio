@@ -128,7 +128,10 @@ Every Pull Request description must be written in **English** and include all si
 1. **`### Summary`**
    - High-level executive summary (2–4 bullet points) explaining what the PR delivers and which workspace/module it affects.
 2. **`### Motivation & Problems Solved`**
-   - Explicit **`Problem` → `Solution & Why`** breakdown for _every_ functional, visual, UX, or architectural change in the PR—including any adjustments requested during iterative review.
+   - Explicit **`Problem` → `Solution` → `Why & Specifications`** breakdown separated clearly into three categories:
+     - **`#### Code / Functional Changes`**: Explain logic, storage, API, or type changes, why they were needed, and technical specs.
+     - **`#### UI Changes`**: Explain visual adjustments (radii, liquid glass, colors, spacing, typography), why they were made, and exact design specs.
+     - **`#### UX Changes`**: Explain interaction and user-flow changes (drawers, pop-up modals, navigation triggers, keyboard behavior), why they improve usability, and behavior specs.
 3. **`### Detailed Changes`**
    - File-by-file technical list explaining exactly what was created, modified, or removed in each file.
 4. **`### Backend & Architectural Compliance`**

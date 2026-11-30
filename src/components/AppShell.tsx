@@ -17,6 +17,7 @@ import {
   UserIcon,
   UsersIcon,
 } from './Icons';
+import { SettingsModal } from './SettingsModal';
 
 export type ShellMode = 'designer' | 'client';
 
@@ -96,26 +97,12 @@ export function AppShell({ mode, children }: AppShellProps) {
   const { pathname, search } = useLocation();
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const isDark = theme === 'dark';
 
   const basePath = mode === 'designer' ? '/workspace' : '/portal';
   const spaceLabel = mode === 'designer' ? 'Designer Workspace' : 'Client Portal';
   const primaryItems = mode === 'designer' ? DESIGNER_NAV_ITEMS : CLIENT_NAV_ITEMS;
-
-  const utilityItems: NavItem[] = [
-    {
-      to: `${basePath}/profile`,
-      label: 'Profile',
-      icon: UserIcon,
-      isActive: (p) => p === `${basePath}/profile`,
-    },
-    {
-      to: `${basePath}/settings`,
-      label: 'Settings',
-      icon: SettingsIcon,
-      isActive: (p) => p === `${basePath}/settings`,
-    },
-  ];
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -207,21 +194,28 @@ export function AppShell({ mode, children }: AppShellProps) {
 
         <div className="sidebar-bottom">
           <nav className="sidebar-nav" aria-label="Account and preferences">
-            {utilityItems.map((item) => {
-              const Icon = item.icon;
-              const isCurrent = item.isActive(pathname, search);
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className="sidebar-link"
-                  aria-current={isCurrent ? 'page' : undefined}
-                >
-                  <Icon />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+            <Link
+              to={`${basePath}/profile`}
+              className="sidebar-link"
+              aria-current={pathname === `${basePath}/profile` ? 'page' : undefined}
+            >
+              <UserIcon />
+              <span>Profile</span>
+            </Link>
+
+            <button
+              type="button"
+              className="sidebar-link sidebar-action-btn"
+              aria-haspopup="dialog"
+              aria-expanded={settingsOpen}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setSettingsOpen(true);
+              }}
+            >
+              <SettingsIcon />
+              <span>Settings</span>
+            </button>
           </nav>
 
           <button
@@ -251,6 +245,8 @@ export function AppShell({ mode, children }: AppShellProps) {
           </div>
         </footer>
       </div>
+
+      {settingsOpen ? <SettingsModal onClose={() => setSettingsOpen(false)} /> : null}
     </div>
   );
 }

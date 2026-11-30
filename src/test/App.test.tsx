@@ -156,16 +156,27 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
       await screen.findByRole('heading', { level: 3, name: 'Kino Press' }),
     ).toBeInTheDocument();
 
-    // Navigate to Calendar and confirm monthly calendar controls, color options, and notes load.
+    // Navigate to Calendar: starts full-width with right drawer closed, opens when clicking an hour slot.
     fireEvent.click(screen.getByRole('link', { name: 'Calendar' }));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Calendar' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Month')).toBeInTheDocument();
     expect(screen.getByLabelText('Year')).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Selected day details, activities, and notes/i),
+    ).not.toBeInTheDocument();
+
+    const slotButtons = screen.getAllByRole('button', {
+      name: /Click to view or add/i,
+    });
+    fireEvent.click(slotButtons[0]!);
+
+    expect(
+      screen.getByLabelText(/Selected day details, activities, and notes/i),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText(/Studio Notes/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: 'Client call' },
     });
@@ -174,6 +185,11 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save to Calendar' }));
     expect((await screen.findAllByText('Client call')).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close day panel' }));
+    expect(
+      screen.queryByLabelText(/Selected day details, activities, and notes/i),
+    ).not.toBeInTheDocument();
 
     // Clean up project via Projects view.
     fireEvent.click(screen.getByRole('link', { name: 'Projects' }));
@@ -192,7 +208,7 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
     });
   });
 
-  it('isolates Client Portal sidebar and navigates review sections', () => {
+  it('isolates Client Portal sidebar, opens Settings modal over current view, and navigates review sections', async () => {
     renderAt('/portal?tab=pending');
 
     expect(screen.getByLabelText('Client Portal sidebar')).toBeInTheDocument();
@@ -206,14 +222,22 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
       'href',
       '/portal/profile',
     );
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
-      'href',
-      '/portal/settings',
-    );
+    const settingsBtn = screen.getByRole('button', { name: 'Settings' });
+    expect(settingsBtn).toBeInTheDocument();
 
     expect(
       screen.getByRole('heading', { level: 2, name: 'Pending Review Requests' }),
     ).toBeInTheDocument();
+
+    // Opening Settings pops up a modal over the current page without navigating away.
+    fireEvent.click(settingsBtn);
+    expect(await screen.findByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Pending Review Requests' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close settings' }));
+    expect(screen.queryByRole('dialog', { name: 'Settings' })).not.toBeInTheDocument();
   });
 
   it('renders scoped Profile and Settings pages inside Workspace and Portal', async () => {

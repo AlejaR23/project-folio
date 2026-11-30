@@ -51,6 +51,21 @@ export interface FolioStore {
   deleteCalendarEvent(eventId: string): Promise<void>;
 }
 
+function buildCalendarEvent(input: CreateCalendarEventInput): CalendarEvent {
+  return {
+    id: generateId('evt'),
+    title: input.title.trim(),
+    kind: input.kind,
+    date: input.date,
+    startTime: input.startTime || undefined,
+    endTime: input.endTime || undefined,
+    projectId: input.projectId || undefined,
+    notes: input.notes.trim(),
+    completed: false,
+    createdAt: new Date().toISOString(),
+  };
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -398,16 +413,7 @@ export function createIndexedDbStore(): FolioStore {
     },
 
     async createCalendarEvent(input: CreateCalendarEventInput): Promise<CalendarEvent> {
-      const event: CalendarEvent = {
-        id: generateId('evt'),
-        title: input.title.trim(),
-        kind: input.kind,
-        date: input.date,
-        projectId: input.projectId || undefined,
-        notes: input.notes.trim(),
-        completed: false,
-        createdAt: new Date().toISOString(),
-      };
+      const event = buildCalendarEvent(input);
       const db = await openDatabase();
       const tx = db.transaction(STORE_EVENTS, 'readwrite');
       tx.objectStore(STORE_EVENTS).put(event);
@@ -634,16 +640,7 @@ export function createMemoryStore(): FolioStore {
     },
 
     async createCalendarEvent(input) {
-      const event: CalendarEvent = {
-        id: generateId('evt'),
-        title: input.title.trim(),
-        kind: input.kind,
-        date: input.date,
-        projectId: input.projectId || undefined,
-        notes: input.notes.trim(),
-        completed: false,
-        createdAt: new Date().toISOString(),
-      };
+      const event = buildCalendarEvent(input);
       events.set(event.id, event);
       return event;
     },

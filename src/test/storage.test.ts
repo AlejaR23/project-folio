@@ -66,10 +66,14 @@ describe('Folio Local Store', () => {
       title: 'Print-ready handoff',
       kind: 'delivery',
       date: '2026-12-10',
+      startTime: '14:00',
+      endTime: '15:00',
       projectId: project.id,
       notes: 'Confirm dielines.',
     });
-    expect(await store.listCalendarEvents()).toHaveLength(1);
+    const listedEvents = await store.listCalendarEvents();
+    expect(listedEvents).toHaveLength(1);
+    expect(listedEvents[0]?.startTime).toBe('14:00');
     const toggled = await store.toggleCalendarEventCompleted(event.id);
     expect(toggled?.completed).toBe(true);
 
