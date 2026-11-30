@@ -28,6 +28,8 @@ export interface CalendarEvent {
   title: string;
   kind: CalendarEventKind;
   date: string;
+  startTime?: string;
+  endTime?: string;
   projectId?: string;
   notes: string;
   completed: boolean;
@@ -89,6 +91,8 @@ export interface CreateCalendarEventInput {
   title: string;
   kind: CalendarEventKind;
   date: string;
+  startTime?: string;
+  endTime?: string;
   projectId?: string;
   notes: string;
 }

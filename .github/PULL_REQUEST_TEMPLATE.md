@@ -6,7 +6,19 @@
 
 ### Motivation & Problems Solved
 
-<!-- Explicit breakdown: Problem detected -> Solution implemented for each change -->
+<!-- Differentiate every update by category with Problem -> Solution -> Why & Specifications: -->
+
+#### Code / Functional Changes
+
+<!-- Problem detected -> Function/logic implemented -> Technical why & specs (or "None in this PR") -->
+
+#### UI Changes
+
+<!-- Visual problem/goal -> Visual solution -> Why & exact design specs (spacing, radii, blur, color tokens, or "None in this PR") -->
+
+#### UX Changes
+
+<!-- User flow friction/goal -> Interaction solution -> Why & behavior specs (triggers, overlays, navigation, keyboard/Escape, or "None in this PR") -->
 
 ---
 
@@ -18,7 +30,7 @@
 
 ### Backend & Architectural Compliance
 
-<!-- Verification of scope and safety: database, RLS, Auth, Storage, secrets, and docs/PRODUCT_LANGUAGE.md compliance -->
+<!-- Verification of scope and safety: database, RLS, Auth, Storage, secrets, role isolation, and docs/PRODUCT_LANGUAGE.md compliance -->
 
 ---
 
