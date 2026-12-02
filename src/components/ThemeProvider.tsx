@@ -11,12 +11,6 @@ function getInitialTheme(): ThemeMode {
   if (saved === 'light' || saved === 'dark') {
     return saved;
   }
-  if (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches
-  ) {
-    return 'dark';
-  }
   return 'light';
 }
 
@@ -30,7 +24,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#0f131a' : '#f6f7f9');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#1e1a17' : '#f6f0e3');
     }
 
     try {
