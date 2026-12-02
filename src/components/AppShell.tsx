@@ -1,5 +1,6 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { folioStore } from '../lib/storage';
 import { useTheme } from '../lib/useTheme';
 import {
   CalendarIcon,
@@ -98,15 +99,34 @@ export function AppShell({ mode, children }: AppShellProps) {
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pendingInboxCount, setPendingInboxCount] = useState(0);
   const isDark = theme === 'dark';
 
   const basePath = mode === 'designer' ? '/workspace' : '/portal';
   const spaceLabel = mode === 'designer' ? 'Designer Workspace' : 'Client Portal';
   const primaryItems = mode === 'designer' ? DESIGNER_NAV_ITEMS : CLIENT_NAV_ITEMS;
+  const activePrimaryIndex = primaryItems.findIndex((item) =>
+    item.isActive(pathname, search),
+  );
 
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname, search]);
+
+  useEffect(() => {
+    if (mode !== 'designer') {
+      return;
+    }
+    let cancelled = false;
+    void folioStore.listAllReviews().then((reviews) => {
+      if (cancelled) return;
+      const count = reviews.filter((r) => r.status === 'pending').length;
+      setPendingInboxCount(count);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, pathname]);
 
   useEffect(() => {
     if (!mobileMenuOpen) {
@@ -173,7 +193,18 @@ export function AppShell({ mode, children }: AppShellProps) {
             <div className="sidebar-context-label">{spaceLabel}</div>
           </div>
 
-          <nav className="sidebar-nav" aria-label={`${spaceLabel} navigation`}>
+          <nav
+            className="sidebar-nav sidebar-nav--primary"
+            aria-label={`${spaceLabel} navigation`}
+          >
+            <span
+              className="sidebar-active-pill"
+              aria-hidden="true"
+              style={{
+                transform: `translateY(${Math.max(activePrimaryIndex, 0) * 48}px)`,
+                opacity: activePrimaryIndex >= 0 ? 1 : 0,
+              }}
+            />
             {primaryItems.map((item) => {
               const Icon = item.icon;
               const isCurrent = item.isActive(pathname, search);
@@ -186,6 +217,14 @@ export function AppShell({ mode, children }: AppShellProps) {
                 >
                   <Icon />
                   <span>{item.label}</span>
+                  {item.to === '/workspace/inbox' && pendingInboxCount > 0 ? (
+                    <span
+                      className="sidebar-count-pill tabular-nums"
+                      aria-hidden="true"
+                    >
+                      {pendingInboxCount}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}

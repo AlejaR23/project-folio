@@ -22,6 +22,11 @@ body {
 }
 
 h1,
+h2 {
+  color: var(--color-ink-heading);
+}
+
+h1,
 h2,
 h3,
 h4 {
@@ -47,7 +52,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -99,8 +104,9 @@ textarea {
   align-items: center;
   justify-content: flex-start;
   gap: 1rem;
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-surface);
+  border-bottom: 1px solid rgba(246, 240, 227, 0.2);
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text);
 }
 
 .entry-main {
@@ -131,12 +137,11 @@ textarea {
   top: 0.75rem;
   margin: 0.75rem 0 0.75rem 0.75rem;
   height: calc(100dvh - 1.5rem);
-  background-color: var(--color-glass-bg);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid var(--color-glass-border);
+  background-color: var(--sidebar-bg);
+  border: 1px solid rgba(246, 240, 227, 0.16);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-floating);
+  color: var(--sidebar-text);
   padding: 1rem 0.75rem;
   display: flex;
   flex-direction: column;
@@ -144,6 +149,11 @@ textarea {
   gap: 1.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.app-sidebar :focus-visible {
+  outline: 2px solid var(--c-amber);
+  outline-offset: 2px;
 }
 
 .sidebar-brand-row {
@@ -155,7 +165,7 @@ textarea {
   margin-top: 0.25rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-ink-muted);
+  color: rgba(246, 240, 227, 0.85);
 }
 
 .brand-link {
@@ -167,6 +177,7 @@ textarea {
   font-weight: 700;
   font-size: 1.125rem;
   letter-spacing: -0.025em;
+  color: var(--sidebar-text);
 }
 
 .brand-mark {
@@ -176,41 +187,88 @@ textarea {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm);
-  background-color: var(--color-ink);
-  color: var(--color-bg);
+  background-color: var(--c-espresso);
+  color: var(--c-amber);
 }
 
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 4px;
+}
+
+.sidebar-nav--primary {
+  position: relative;
+}
+
+.sidebar-active-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background-color: var(--sidebar-active-bg);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 280ms var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
 }
 
 .sidebar-link {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 0.625rem;
+  height: 44px;
   min-height: 44px;
   padding: 0.5625rem 0.75rem;
   border-radius: var(--radius-sm);
   text-decoration: none;
   font-size: 0.9375rem;
   font-weight: 500;
-  color: var(--color-ink-muted);
+  color: var(--sidebar-text);
+  white-space: nowrap;
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
 }
 
 .sidebar-link:hover {
-  background-color: var(--color-surface-subtle);
-  color: var(--color-ink);
+  background-color: rgba(246, 240, 227, 0.14);
+  color: var(--sidebar-text);
 }
 
 .sidebar-link[aria-current='page'] {
-  background-color: var(--color-accent-tint);
-  color: var(--color-accent-text);
+  background-color: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
   font-weight: 600;
+}
+
+.sidebar-link[aria-current='page'] svg:first-child {
+  color: var(--c-rust);
+}
+
+.sidebar-nav--primary .sidebar-link[aria-current='page'],
+.sidebar-nav--primary .sidebar-link[aria-current='page']:hover {
+  background-color: transparent;
+}
+
+.sidebar-count-pill {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background-color: var(--c-amber);
+  color: var(--c-espresso);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .sidebar-action-btn {
@@ -225,7 +283,7 @@ textarea {
 .sidebar-bottom {
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid rgba(246, 240, 227, 0.2);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -239,22 +297,21 @@ textarea {
   min-height: 44px;
   padding: 0.5625rem 0.75rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-bg);
-  color: var(--color-ink);
+  border: 0;
+  background-color: rgba(246, 240, 227, 0.12);
+  color: var(--sidebar-text);
   font-family: inherit;
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
 }
 
 .sidebar-theme-btn:hover {
-  background-color: var(--color-surface-subtle);
-  border-color: var(--color-border-strong);
+  background-color: rgba(246, 240, 227, 0.22);
 }
 
 .main-column {
@@ -306,20 +363,25 @@ textarea {
   min-height: 44px;
   padding: 0.625rem 1.0625rem;
   border-radius: var(--radius-sm);
-  border: 1px solid transparent;
+  border: 0;
   font-family: inherit;
   font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+    background-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.btn:hover:not(:disabled) {
+  box-shadow: var(--shadow-subtle);
 }
 
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -330,33 +392,78 @@ textarea {
 }
 
 .btn-primary {
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
+  background-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--color-accent-hover);
+  box-shadow: var(--shadow-elevated);
+}
+
+.btn-primary:active:not(:disabled) {
+  background-color: var(--primary-pressed);
+  transition-duration: var(--dur-fast);
+}
+
+[data-theme='dark'] .btn-primary:active:not(:disabled) {
+  background-color: var(--primary);
+  transform: scale(0.98);
 }
 
 .btn-secondary {
-  background-color: var(--color-surface);
-  color: var(--color-ink);
-  border-color: var(--color-border);
+  background-color: var(--surface-alt);
+  color: var(--text-heading);
+  border: 0;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-surface-subtle);
-  border-color: var(--color-border-strong);
+  background-color: color-mix(in srgb, var(--text-heading) 12%, var(--surface-alt));
+}
+
+[data-theme='dark'] .btn-secondary {
+  background-color: var(--surface-alt);
+  color: var(--c-bone);
+}
+
+[data-theme='dark'] .btn-secondary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--c-bone) 14%, var(--surface-alt));
+}
+
+.btn-tertiary {
+  background-color: transparent;
+  color: var(--link);
+  border: 0;
+}
+
+.btn-tertiary:hover:not(:disabled) {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+/* Controls inside Maroon sidebar/topbar */
+.app-sidebar .btn-primary,
+.entry-topbar .btn-primary,
+.mobile-topbar .btn-primary {
+  background-color: var(--c-amber);
+  color: var(--c-espresso);
+}
+
+.app-sidebar .btn-secondary,
+.entry-topbar .btn-secondary,
+.mobile-topbar .btn-secondary {
+  background-color: rgba(246, 240, 227, 0.16);
+  color: var(--sidebar-text);
+  border: 0;
 }
 
 .btn-danger-ghost {
-  background-color: transparent;
+  background-color: var(--color-danger-bg);
   color: var(--color-danger);
-  border-color: var(--color-danger-border);
+  border: 0;
 }
 
 .btn-danger-ghost:hover:not(:disabled) {
-  background-color: var(--color-danger-bg);
+  background-color: color-mix(in srgb, var(--danger) 18%, var(--surface));
 }
 
 .status-pill {
@@ -368,6 +475,12 @@ textarea {
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.status-pill svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
 }
 
 .status-pill--draft {
@@ -390,6 +503,11 @@ textarea {
   color: var(--color-status-approved-ink);
 }
 
+.status-pill--delivered {
+  background-color: var(--color-status-delivered-bg);
+  color: var(--color-status-delivered-ink);
+}
+
 .version-pill {
   display: inline-flex;
   align-items: center;
@@ -397,27 +515,44 @@ textarea {
   border-radius: var(--radius-sm);
   font-size: 0.75rem;
   font-weight: 700;
-  background-color: var(--color-surface-subtle);
-  color: var(--color-ink);
-  border: 1px solid var(--color-border);
+  background-color: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 /* Home Page */
 .hero-section {
-  padding-bottom: 2.5rem;
-  border-bottom: 1px solid var(--color-border);
+  position: relative;
+  overflow: hidden;
+  padding: 2rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   display: grid;
-  gap: 1.5rem;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-subtle);
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--c-rust), var(--c-amber));
 }
 
 .hero-title {
   font-size: clamp(2rem, 4vw, 2.85rem);
   max-width: 20ch;
+  color: var(--text-heading);
 }
 
 .hero-lead {
   font-size: 1.0625rem;
-  color: var(--color-ink-muted);
+  color: var(--text-muted);
   max-width: 62ch;
 }
 
@@ -499,8 +634,12 @@ textarea {
 .workflow-step-num {
   font-weight: 700;
   font-size: 0.875rem;
-  color: var(--color-accent-text);
+  color: var(--link);
   padding-top: 0.125rem;
+}
+
+[data-theme='dark'] .workflow-step-num {
+  color: var(--text);
 }
 
 .workflow-item strong {
@@ -551,7 +690,7 @@ textarea {
 .input-control,
 .textarea-control {
   width: 100%;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--text-muted);
   border-radius: var(--radius-sm);
   background-color: var(--color-bg);
   color: var(--color-ink);
@@ -569,7 +708,7 @@ textarea {
 
 .input-control:focus,
 .textarea-control:focus {
-  border-color: var(--color-accent);
+  border-color: var(--focus-ring);
 }
 
 .textarea-control {
@@ -632,28 +771,26 @@ textarea {
 .project-grid-card {
   aspect-ratio: 1 / 1;
   width: 100%;
-  padding: 1.125rem;
-  border: 1px solid var(--color-border);
+  padding: 0;
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-  color: var(--color-ink);
+  background-color: var(--surface);
+  color: var(--text);
   box-shadow: var(--shadow-subtle);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0;
   min-width: 0;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+  transition: background-color var(--dur-base) var(--ease-out);
 }
 
 .project-grid-card:hover {
-  background-color: var(--color-surface-subtle);
-  border-color: var(--color-border-strong);
+  background-color: var(--surface-alt);
 }
 
 .project-grid-meta {
@@ -662,9 +799,14 @@ textarea {
   justify-content: space-between;
   gap: 0.5rem;
   width: 100%;
+  padding: 0.875rem 1rem;
+  background-color: var(--surface-alt);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
 }
 
 .project-grid-info {
+  padding: 1rem 1.125rem 1.125rem;
   display: grid;
   gap: 0.25rem;
   min-width: 0;
@@ -805,7 +947,7 @@ textarea {
 }
 
 .file-dropzone-label:focus-within {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -989,13 +1131,19 @@ textarea {
 }
 
 .file-action-link {
-  color: var(--color-accent-text);
+  color: var(--link);
   font-weight: 600;
   text-decoration: none;
 }
 
 .file-action-link:hover {
   text-decoration: underline;
+}
+
+[data-theme='dark'] .file-action-link {
+  padding: 0.125rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg);
 }
 
 .update-card-footer {
@@ -1125,13 +1273,25 @@ textarea {
 
 /* Portal Shell & Empty States */
 .empty-state-box {
+  position: relative;
+  overflow: hidden;
   padding: 1.75rem;
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  background-color: var(--surface);
   display: grid;
   gap: 0.625rem;
   justify-items: start;
+}
+
+.empty-state-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--c-rust), var(--c-amber));
 }
 
 .empty-state-box p {
@@ -1175,9 +1335,9 @@ textarea {
 }
 
 .portal-tab-btn[aria-selected='true'] {
-  background-color: var(--color-accent-tint);
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
   font-weight: 600;
 }
 
@@ -1191,7 +1351,7 @@ textarea {
 .save-notice {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--color-accent-text);
+  color: var(--success);
 }
 
 .settings-metrics {
@@ -1203,19 +1363,45 @@ textarea {
 .metric-box {
   padding: 0.875rem 1rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-bg);
+  border: 1px solid var(--border);
+  background-color: var(--bg);
   display: grid;
   gap: 0.25rem;
 }
 
 .metric-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-size: 0.8125rem;
-  color: var(--color-ink-muted);
+  color: var(--text-muted);
 }
 
 .metric-value {
   font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+@keyframes notifyPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.32);
+    opacity: 0.72;
+  }
+}
+
+.kpi-notify-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--notify);
+  flex-shrink: 0;
+  animation: notifyPulse 1.2s ease-in-out 2 forwards;
 }
 
 .portal-review-list {
@@ -1246,7 +1432,7 @@ textarea {
 .select-control {
   width: 100%;
   min-height: 40px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--text-muted);
   border-radius: var(--radius-sm);
   background-color: var(--color-surface);
   color: var(--color-ink);
@@ -1256,7 +1442,12 @@ textarea {
 }
 
 .select-control:focus {
-  border-color: var(--color-accent);
+  border-color: var(--focus-ring);
+}
+
+.select-control option {
+  background-color: var(--surface);
+  color: var(--text);
 }
 
 .filter-bar {
@@ -1279,11 +1470,328 @@ textarea {
   gap: 1rem;
 }
 
-.overview-columns {
+.overview-cards-grid {
   margin-top: 1.25rem;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 1.25rem;
+  align-items: stretch;
+}
+
+.overview-summary-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.overview-cal-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.overview-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.overview-cal-month-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin-right: 0.125rem;
+}
+
+.btn-xs {
+  min-height: 28px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.overview-cal-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.overview-cal-nav-btn:hover {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-subtle);
+}
+
+.overview-cal-nav-btn:focus-visible,
+.overview-cal-day-btn:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.overview-cal-weekstrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-bottom: 0.625rem;
+}
+
+.overview-cal-day-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.375rem 0.125rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.overview-cal-day-btn:hover {
+  background-color: var(--surface-alt);
+}
+
+.overview-cal-day-btn--selected {
+  background-color: var(--surface-alt);
+}
+
+.overview-cal-weekday {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.overview-cal-daynum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.overview-cal-daynum--today {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 800;
+}
+
+.overview-cal-day-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 6px;
+}
+
+.overview-cal-day-dots .cal-dot {
+  width: 5px;
+  height: 5px;
+}
+
+.overview-cal-daybar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.125rem 0.5rem;
+}
+
+.overview-cal-daybar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.overview-cal-today-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  background-color: transparent;
+  color: var(--link);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.overview-cal-daybar-count {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.overview-cal-surface {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.overview-cal-allday-row {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface-alt);
+}
+
+.overview-cal-allday-label {
+  padding: 0.375rem 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.overview-cal-allday-chips {
+  padding: 0.3rem 0.375rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.overview-cal-allday-chips .cal-chip {
+  text-decoration: none;
+  width: auto;
+  max-width: 100%;
+}
+
+.overview-cal-allday-empty {
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+}
+
+.overview-cal-timegrid {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  max-height: 280px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.overview-cal-hours-rail {
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.overview-cal-hour-label {
+  height: 40px;
+  padding: 0.2rem 0.375rem 0 0;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  text-align: right;
+}
+
+.overview-cal-day-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.overview-cal-hour-slot {
+  height: 40px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.overview-cal-hour-slot:last-of-type {
+  border-bottom: 0;
+}
+
+.overview-cal-event-link {
+  text-decoration: none;
+}
+
+.overview-card-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-ink);
+}
+
+.overview-card-body {
+  display: grid;
+  gap: 0.625rem;
+  align-content: start;
+  flex: 1;
+  min-width: 0;
+}
+
+.overview-card-footer {
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.overview-see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 28px;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: none;
+  transition:
+    color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+.overview-see-all svg {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.overview-see-all:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+.overview-see-all:hover svg {
+  transform: translateX(2px);
+}
+
+.overview-see-all:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 .overview-row-link,
@@ -1298,9 +1806,62 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  min-width: 0;
   transition:
     background-color 150ms ease,
     border-color 150ms ease;
+}
+
+.overview-row-main {
+  min-width: 0;
+  flex: 1 1 160px;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.overview-row-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.overview-row-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-row-sub {
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.overview-timing-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .overview-row-link:hover,
@@ -1330,7 +1891,34 @@ textarea {
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
   padding-bottom: 0.875rem;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--border);
+}
+
+.cal-topbar .btn-secondary,
+.cal-topbar .select-control {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cal-topbar .btn-secondary:hover:not(:disabled),
+.cal-topbar .select-control:hover {
+  background-color: var(--surface-alt);
+  box-shadow: none;
+}
+
+.cal-arrow-pair .btn-secondary {
+  min-height: 32px;
+  width: 32px;
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.cal-arrow-pair .btn-secondary:hover:not(:disabled) {
+  color: var(--text);
+  background-color: var(--surface-alt);
 }
 
 .cal-nav-group {
@@ -1379,30 +1967,46 @@ textarea {
 }
 
 .cal-view-switch {
-  display: inline-flex;
-  padding: 2px;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(72px, 1fr));
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.cal-view-pill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(50% - 2px);
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-surface-subtle);
+  background-color: var(--inverse-bg);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform var(--dur-base) var(--ease-out);
 }
 
 .cal-view-btn {
-  min-height: 32px;
+  position: relative;
+  z-index: 1;
+  min-height: 34px;
   padding: 0.25rem 0.75rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-ink-muted);
+  color: var(--text-muted);
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
+  transition: color var(--dur-base) var(--ease-out);
 }
 
 .cal-view-btn--active {
-  background-color: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-subtle);
+  color: var(--inverse-text);
 }
 
 .cal-legend {
@@ -1434,6 +2038,11 @@ textarea {
 
 .cal-dot--update {
   background-color: var(--color-cal-update-dot);
+  border: 1px solid var(--c-espresso);
+}
+
+[data-theme='dark'] .cal-dot--update {
+  border-color: transparent;
 }
 
 .cal-dot--call {
@@ -1501,15 +2110,16 @@ textarea {
   justify-content: center;
   width: 24px;
   height: 24px;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background: var(--color-bg);
-  color: var(--color-ink);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
   cursor: pointer;
 }
 
 .cal-mini-add-btn:hover {
-  background-color: var(--color-surface-subtle);
+  background-color: var(--surface-alt);
+  color: var(--text);
 }
 
 .cal-week-day-head {
@@ -1536,13 +2146,13 @@ textarea {
 }
 
 .cal-week-day-head--selected {
-  background-color: var(--color-accent-tint);
+  background-color: var(--surface-alt);
 }
 
 .cal-week-day-name {
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--color-ink-muted);
+  color: var(--text-muted);
 }
 
 .cal-week-day-num {
@@ -1555,18 +2165,19 @@ textarea {
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 700;
+  color: var(--text-heading);
 }
 
 .cal-week-day-num--today {
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
+  background-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .cal-allday-row {
   display: grid;
   grid-template-columns: 64px repeat(7, minmax(0, 1fr));
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface-alt);
 }
 
 .cal-allday-label {
@@ -1658,7 +2269,7 @@ textarea {
   left: 0;
   right: 0;
   height: 2px;
-  background-color: var(--color-ink);
+  background-color: var(--primary);
   z-index: 3;
   pointer-events: none;
 }
@@ -1671,7 +2282,7 @@ textarea {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background-color: var(--color-ink);
+  background-color: var(--primary);
 }
 
 .cal-event-block {
@@ -1706,6 +2317,12 @@ textarea {
 .cal-event-block--update {
   background-color: var(--color-cal-update-bg);
   color: var(--color-cal-update-ink);
+  border: 1px solid var(--c-espresso);
+  border-left: 3px solid var(--color-cal-update-dot);
+}
+
+[data-theme='dark'] .cal-event-block--update {
+  border-color: transparent;
   border-left-color: var(--color-cal-update-dot);
 }
 
@@ -1727,9 +2344,22 @@ textarea {
 }
 
 .cal-event-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
+  min-width: 0;
+}
+
+.cal-event-title svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.cal-event-title > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1793,8 +2423,7 @@ textarea {
 }
 
 .cal-day-cell--selected {
-  background-color: var(--color-accent-tint);
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+  background-color: var(--surface-alt);
 }
 
 .cal-day-top {
@@ -1807,7 +2436,8 @@ textarea {
 
 .cal-day-number {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--text-heading);
 }
 
 .cal-today-tag {
@@ -1815,8 +2445,8 @@ textarea {
   font-weight: 700;
   padding: 0.1rem 0.375rem;
   border-radius: 4px;
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
+  background-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .cal-day-events {
@@ -1832,6 +2462,7 @@ textarea {
   gap: 0.3rem;
   padding: 0.15rem 0.375rem;
   border: 0;
+  border-left: 3px solid transparent;
   border-radius: 4px;
   font-family: inherit;
   font-size: 0.6875rem;
@@ -1841,24 +2472,40 @@ textarea {
   min-width: 0;
 }
 
+.cal-chip svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
 .cal-chip--delivery {
   background-color: var(--color-cal-delivery-bg);
   color: var(--color-cal-delivery-ink);
+  border-left-color: var(--color-cal-delivery-dot);
 }
 
 .cal-chip--update {
   background-color: var(--color-cal-update-bg);
   color: var(--color-cal-update-ink);
+  border: 1px solid var(--c-espresso);
+  border-left: 3px solid var(--color-cal-update-dot);
+}
+
+[data-theme='dark'] .cal-chip--update {
+  border-color: transparent;
+  border-left-color: var(--color-cal-update-dot);
 }
 
 .cal-chip--call {
   background-color: var(--color-cal-call-bg);
   color: var(--color-cal-call-ink);
+  border-left-color: var(--color-cal-call-dot);
 }
 
 .cal-chip--note {
   background-color: var(--color-cal-note-bg);
   color: var(--color-cal-note-ink);
+  border-left-color: var(--color-cal-note-dot);
 }
 
 .cal-chip--done {
@@ -2091,8 +2738,8 @@ textarea {
 }
 
 .update-card--highlighted {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px var(--color-accent-tint);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 @media (max-width: 1120px) {
@@ -2129,6 +2776,12 @@ textarea {
   }
 }
 
+@media (max-width: 1120px) {
+  .overview-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 860px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -2142,8 +2795,9 @@ textarea {
     align-items: center;
     justify-content: space-between;
     padding: 0.5rem var(--page-gutter);
-    background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    border-bottom: 1px solid rgba(246, 240, 227, 0.2);
   }
 
   .sidebar-backdrop {
@@ -2175,7 +2829,6 @@ textarea {
   }
 
   .spaces-split,
-  .overview-columns,
   .form-row-2 {
     grid-template-columns: 1fr;
   }
@@ -2186,6 +2839,7 @@ textarea {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    animation: none !important;
+    transform: none !important;
   }
 }

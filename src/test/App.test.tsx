@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { AppRoutes } from '../App';
 import { ThemeProvider } from '../components/ThemeProvider';
+import { folioStore } from '../lib/storage';
 
 function renderAt(path: string) {
   return render(
@@ -82,12 +83,186 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
       await screen.findByRole('heading', { level: 1, name: 'Overview' }),
     ).toBeInTheDocument();
 
+    expect(
+      screen.queryByRole('link', { name: 'Go to Projects' }),
+    ).not.toBeInTheDocument();
+
+    const metricsRegion = screen.getByLabelText('Workspace summary metrics');
+    expect(within(metricsRegion).getByText('Active Projects')).toBeInTheDocument();
+    expect(within(metricsRegion).getByText('Upcoming Deliveries')).toBeInTheDocument();
+    expect(within(metricsRegion).getByText('Pending Review')).toBeInTheDocument();
+    expect(within(metricsRegion).getByText('Recent Feedback')).toBeInTheDocument();
+
+    const projectsCard = screen.getByRole('region', { name: 'Projects' });
+    const calendarCard = screen.getByRole('region', { name: 'Calendar' });
+    const inboxCard = screen.getByRole('region', { name: 'Inbox' });
+
+    expect(within(projectsCard).getByRole('link', { name: 'See All' })).toHaveAttribute(
+      'href',
+      '/workspace/projects',
+    );
+    expect(within(calendarCard).getByRole('link', { name: 'See All' })).toHaveAttribute(
+      'href',
+      '/workspace/calendar',
+    );
+    expect(within(inboxCard).getByRole('link', { name: 'See All' })).toHaveAttribute(
+      'href',
+      '/workspace/inbox',
+    );
+
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Pending Versions in Review' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Upcoming Deliveries & Dates' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', {
+        level: 2,
+        name: 'Recent Feedback & Active Projects',
+      }),
+    ).not.toBeInTheDocument();
+
     const themeToggle = screen.getByRole('button', {
       name: /Switch to (dark|light) mode/i,
     });
     const initialPressed = themeToggle.getAttribute('aria-pressed');
     fireEvent.click(themeToggle);
     expect(themeToggle.getAttribute('aria-pressed')).not.toBe(initialPressed);
+
+    // Sliding active indicator moves cleanly between Overview, Inbox, and back.
+    const activePill = sidebar.querySelector('.sidebar-active-pill') as HTMLElement;
+    expect(activePill).toBeInTheDocument();
+    expect(activePill.style.transform).toBe('translateY(0px)');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Inbox' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Inbox' }),
+    ).toBeInTheDocument();
+    expect(activePill.style.transform).toBe('translateY(192px)');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Overview' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Overview' }),
+    ).toBeInTheDocument();
+    expect(activePill.style.transform).toBe('translateY(0px)');
+  });
+
+  it('caps Overview Projects at 5 and renders single-day Calendar schedule and Inbox notifications', async () => {
+    const today = new Date();
+    const tomorrow = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() + 1,
+    );
+    const toIso = (date: Date) =>
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+        date.getDate(),
+      ).padStart(2, '0')}`;
+    const formatHeading = (date: Date) =>
+      new Intl.DateTimeFormat('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(date);
+
+    const createdProjectIds: string[] = [];
+    const createdEventIds: string[] = [];
+
+    try {
+      for (let i = 1; i <= 6; i += 1) {
+        const project = await folioStore.createProject({
+          title: `Overview Sample ${i}`,
+          clientName: i === 6 ? 'Atelier Nova' : `Client ${i}`,
+          description: 'Brand direction exploration.',
+          dueDate: i === 6 ? toIso(today) : undefined,
+        });
+        createdProjectIds.push(project.id);
+      }
+
+      const todayCall = await folioStore.createCalendarEvent({
+        title: 'Client alignment call',
+        kind: 'call',
+        date: toIso(today),
+        startTime: '14:00',
+        endTime: '15:00',
+        projectId: createdProjectIds[5],
+        notes: 'Walk through typography options.',
+      });
+      createdEventIds.push(todayCall.id);
+
+      const tomorrowUpdate = await folioStore.createCalendarEvent({
+        title: 'Project kickoff session',
+        kind: 'update',
+        date: toIso(tomorrow),
+        startTime: '10:00',
+        endTime: '11:00',
+        projectId: createdProjectIds[5],
+        notes: 'Start new direction.',
+      });
+      createdEventIds.push(tomorrowUpdate.id);
+
+      await folioStore.createUpdate({
+        projectId: createdProjectIds[5],
+        title: 'Identity round one',
+        notes: 'Ready for review.',
+        files: [],
+        submitImmediately: true,
+      });
+
+      renderAt('/workspace');
+
+      const projectsCard = await screen.findByRole('region', { name: 'Projects' });
+      // 5 capped project rows + 1 "See All" link.
+      expect(within(projectsCard).getAllByRole('link')).toHaveLength(6);
+
+      const metricsRegion = screen.getByLabelText('Workspace summary metrics');
+      expect(within(metricsRegion).getByText('6')).toBeInTheDocument();
+
+      const calendarCard = screen.getByRole('region', { name: 'Calendar' });
+      expect(
+        within(calendarCard).getByLabelText('Select day of the week'),
+      ).toBeInTheDocument();
+      expect(
+        within(calendarCard).getByText('Overview Sample 6 — Delivery'),
+      ).toBeInTheDocument();
+      expect(
+        within(calendarCard).getByText('Client alignment call'),
+      ).toBeInTheDocument();
+      expect(within(calendarCard).getByText('2 PM – 3 PM')).toBeInTheDocument();
+
+      // Switching to tomorrow updates the single-day schedule view.
+      const tomorrowLabel = formatHeading(tomorrow);
+      let tomorrowBtn = within(calendarCard).queryByRole('button', {
+        name: tomorrowLabel,
+      });
+      if (!tomorrowBtn) {
+        fireEvent.click(
+          within(calendarCard).getByRole('button', { name: 'Next week' }),
+        );
+        tomorrowBtn = within(calendarCard).getByRole('button', {
+          name: tomorrowLabel,
+        });
+      }
+      fireEvent.click(tomorrowBtn);
+      expect(
+        within(calendarCard).getByText('Project kickoff session'),
+      ).toBeInTheDocument();
+      expect(within(calendarCard).getByText('10 AM – 11 AM')).toBeInTheDocument();
+
+      const inboxCard = screen.getByRole('region', { name: 'Inbox' });
+      expect(
+        within(inboxCard).getByText(/pending Atelier Nova review/i),
+      ).toBeInTheDocument();
+    } finally {
+      for (const eventId of createdEventIds) {
+        await folioStore.deleteCalendarEvent(eventId);
+      }
+      for (const projectId of createdProjectIds) {
+        await folioStore.deleteProject(projectId);
+      }
+    }
   });
 
   it('creates, updates, submits, checks Inbox/Clients/Calendar, and deletes a project', async () => {
