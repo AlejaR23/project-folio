@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeftIcon, ChevronRightIcon } from '../components/Icons';
+import { ArrowLeftIcon, ChevronRightIcon, SunIcon } from '../components/Icons';
 import { CalendarKindIcon } from '../components/CalendarKindIcon';
 import { StatusPill } from '../components/StatusPill';
 import {
@@ -42,6 +42,68 @@ interface InboxNotificationItem {
 }
 
 const OVERVIEW_HOUR_HEIGHT_PX = 40;
+
+function getTimeOfDayGreeting(hour: number): string {
+  if (hour >= 5 && hour < 12) {
+    return 'Good Morning';
+  }
+  if (hour >= 12 && hour < 19) {
+    return 'Good Afternoon';
+  }
+  return 'Good Night';
+}
+
+interface SampleProjectPlaceholder {
+  id: string;
+  customer: string;
+  projectTitle: string;
+  status: ProjectBadgeStatus;
+  startedAt: string;
+  dueDate: string;
+}
+
+const SAMPLE_PROJECT_PLACEHOLDERS: SampleProjectPlaceholder[] = [
+  {
+    id: 'sample-1',
+    customer: 'Atelier Solis',
+    projectTitle: 'Brand Identity Refresh',
+    status: 'pending',
+    startedAt: '2026-11-24',
+    dueDate: '2026-12-12',
+  },
+  {
+    id: 'sample-2',
+    customer: 'Kino Press',
+    projectTitle: 'Editorial Microsite',
+    status: 'changes_requested',
+    startedAt: '2026-11-18',
+    dueDate: '2026-12-09',
+  },
+  {
+    id: 'sample-3',
+    customer: 'Northwind Studio',
+    projectTitle: 'Packaging System',
+    status: 'approved',
+    startedAt: '2026-11-10',
+    dueDate: '2026-12-04',
+  },
+];
+
+function formatTableDate(value?: string): string {
+  if (!value) {
+    return 'No due date';
+  }
+  const datePart = value.includes('T') ? value.slice(0, 10) : value;
+  const parsed = parseIsoDate(datePart);
+  if (Number.isNaN(parsed.getTime())) {
+    return value;
+  }
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(parsed);
+}
 
 export function WorkspaceOverviewPage() {
   const todayIso = useMemo(() => getTodayIso(), []);
@@ -210,6 +272,7 @@ export function WorkspaceOverviewPage() {
   }, [projects, updates, reviews]);
 
   const now = new Date();
+  const greeting = getTimeOfDayGreeting(now.getHours());
   const nowMinutesFromStart = (now.getHours() - START_HOUR) * 60 + now.getMinutes();
   const showNowLine =
     selectedDate === todayIso &&
@@ -221,7 +284,12 @@ export function WorkspaceOverviewPage() {
     <>
       <div className="workspace-header">
         <div>
-          <h1 className="shell-title">Overview</h1>
+          <div className="overview-greeting">
+            <span className="overview-greeting-icon" aria-hidden="true">
+              <SunIcon />
+            </span>
+            <h1 className="shell-title">{greeting}</h1>
+          </div>
           <p className="shell-subtitle">
             Summary of active Projects, daily Calendar schedule, and Inbox activity.
           </p>
@@ -238,124 +306,194 @@ export function WorkspaceOverviewPage() {
             className="overview-metrics-grid"
             aria-label="Workspace summary metrics"
           >
-            <div className="metric-box">
-              <span className="metric-label">Active Projects</span>
+            <div className="metric-box metric-box--clean">
               <strong className="metric-value tabular-nums">{projects.length}</strong>
+              <span className="metric-label">Active Projects</span>
             </div>
-            <div className="metric-box">
-              <span className="metric-label">Upcoming Deliveries</span>
+            <div className="metric-box metric-box--clean">
               <strong className="metric-value tabular-nums">
                 {upcomingDeliveriesCount}
               </strong>
+              <span className="metric-label">Upcoming Deliveries</span>
             </div>
-            <div className="metric-box">
+            <div className="metric-box metric-box--clean">
+              <strong className="metric-value tabular-nums">
+                {pendingReviewsCount}
+              </strong>
               <span className="metric-label">
                 <span>Pending Review</span>
                 {pendingReviewsCount > 0 ? (
                   <span className="kpi-notify-dot" aria-hidden="true" />
                 ) : null}
               </span>
-              <strong className="metric-value tabular-nums">
-                {pendingReviewsCount}
-              </strong>
             </div>
-            <div className="metric-box">
+            <div className="metric-box metric-box--clean">
+              <strong className="metric-value tabular-nums">
+                {recentFeedbackCount}
+              </strong>
               <span className="metric-label">
                 <span>Recent Feedback</span>
                 {recentFeedbackCount > 0 ? (
                   <span className="kpi-notify-dot" aria-hidden="true" />
                 ) : null}
               </span>
-              <strong className="metric-value tabular-nums">
-                {recentFeedbackCount}
-              </strong>
             </div>
           </section>
 
-          <div className="overview-cards-grid">
-            <section
-              className="panel-card overview-summary-card"
-              aria-labelledby="overview-projects-heading"
-            >
-              <div className="timeline-header">
+          <section
+            className="overview-section overview-section--projects"
+            aria-labelledby="overview-projects-heading"
+          >
+            <div className="overview-section-header">
+              <div className="overview-section-title-group">
                 <h2 id="overview-projects-heading">Projects</h2>
-              </div>
-
-              <div className="overview-card-body">
                 {projectSummaryRows.length === 0 ? (
-                  <p className="empty-state">
-                    No active Projects yet. Open Projects to create your first one.
-                  </p>
-                ) : (
-                  projectSummaryRows.map(({ project, latestVersionLabel, status }) => (
-                    <Link
-                      key={project.id}
-                      className="overview-row-link"
-                      to={`/workspace/projects?project=${project.id}`}
-                    >
-                      <div className="overview-row-main">
-                        <span className="overview-row-title">
-                          <span className="overview-row-title-text">
-                            {project.title}
+                  <span className="overview-sample-note">Sample preview</span>
+                ) : null}
+              </div>
+              <Link className="overview-see-all" to="/workspace/projects">
+                <span>See All</span>
+                <ChevronRightIcon />
+              </Link>
+            </div>
+
+            <div
+              className="overview-projects-table"
+              role="table"
+              aria-label="Projects summary"
+            >
+              <div className="overview-projects-thead" role="rowgroup">
+                <div
+                  className="overview-projects-row overview-projects-row--head"
+                  role="row"
+                >
+                  <span role="columnheader">Customer</span>
+                  <span role="columnheader">Status</span>
+                  <span role="columnheader">Started</span>
+                  <span role="columnheader">Due Date</span>
+                </div>
+              </div>
+
+              <div className="overview-projects-tbody" role="rowgroup">
+                {projectSummaryRows.length === 0
+                  ? SAMPLE_PROJECT_PLACEHOLDERS.map((sample) => (
+                      <div
+                        key={sample.id}
+                        className="overview-projects-row overview-projects-row--sample"
+                        role="row"
+                      >
+                        <div className="overview-projects-cell-main" role="cell">
+                          <span className="overview-projects-customer">
+                            {sample.customer}
                           </span>
-                        </span>
-                        <span className="overview-row-sub">
-                          {project.clientName}
-                          {latestVersionLabel ? ` · ${latestVersionLabel}` : ''}
-                        </span>
+                          <span className="overview-projects-name">
+                            {sample.projectTitle}
+                          </span>
+                        </div>
+                        <div className="overview-projects-cell" role="cell">
+                          <StatusPill status={sample.status} />
+                        </div>
+                        <div
+                          className="overview-projects-cell overview-projects-date tabular-nums"
+                          role="cell"
+                        >
+                          {formatTableDate(sample.startedAt)}
+                        </div>
+                        <div
+                          className="overview-projects-cell overview-projects-date tabular-nums"
+                          role="cell"
+                        >
+                          {formatTableDate(sample.dueDate)}
+                        </div>
                       </div>
-                      <div className="overview-row-meta">
-                        <StatusPill status={status} />
-                      </div>
-                    </Link>
-                  ))
-                )}
+                    ))
+                  : projectSummaryRows.map(
+                      ({ project, latestVersionLabel, status }) => (
+                        <div
+                          key={project.id}
+                          className="overview-projects-row-wrap"
+                          role="row"
+                        >
+                          <Link
+                            className="overview-projects-row overview-projects-row--link"
+                            to={`/workspace/projects?project=${project.id}`}
+                          >
+                            <div className="overview-projects-cell-main" role="cell">
+                              <span className="overview-projects-customer">
+                                {project.clientName}
+                              </span>
+                              <span className="overview-projects-name">
+                                {project.title}
+                                {latestVersionLabel ? ` · ${latestVersionLabel}` : ''}
+                              </span>
+                            </div>
+                            <div className="overview-projects-cell" role="cell">
+                              <StatusPill status={status} />
+                            </div>
+                            <div
+                              className="overview-projects-cell overview-projects-date tabular-nums"
+                              role="cell"
+                            >
+                              {formatTableDate(project.createdAt)}
+                            </div>
+                            <div
+                              className="overview-projects-cell overview-projects-date tabular-nums"
+                              role="cell"
+                            >
+                              {formatTableDate(project.dueDate)}
+                            </div>
+                          </Link>
+                        </div>
+                      ),
+                    )}
               </div>
+            </div>
+          </section>
 
-              <div className="overview-card-footer">
-                <Link className="overview-see-all" to="/workspace/projects">
-                  <span>See All</span>
-                  <ChevronRightIcon />
-                </Link>
-              </div>
-            </section>
-
+          <div className="overview-lower-grid">
             <section
-              className="panel-card overview-summary-card"
+              className="overview-section"
               aria-labelledby="overview-calendar-heading"
             >
-              <div className="overview-cal-header">
+              <div className="overview-section-header">
                 <h2 id="overview-calendar-heading">Calendar</h2>
 
-                <div className="overview-cal-nav">
-                  <span className="overview-cal-month-label">
-                    {selectedMonthLabel.slice(0, 3)} {selectedYear}
-                  </span>
-                  {selectedDate !== todayIso ? (
+                <div className="overview-section-header-right">
+                  <div className="overview-cal-nav">
+                    <span className="overview-cal-month-label">
+                      {selectedMonthLabel.slice(0, 3)} {selectedYear}
+                    </span>
+                    {selectedDate !== todayIso ? (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-xs"
+                        onClick={() => setSelectedDate(todayIso)}
+                      >
+                        Today
+                      </button>
+                    ) : null}
                     <button
                       type="button"
-                      className="btn btn-secondary btn-xs"
-                      onClick={() => setSelectedDate(todayIso)}
+                      className="overview-cal-nav-btn"
+                      aria-label="Previous week"
+                      onClick={() => setSelectedDate((prev) => addDays(prev, -7))}
                     >
-                      Today
+                      <ArrowLeftIcon />
                     </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="overview-cal-nav-btn"
-                    aria-label="Previous week"
-                    onClick={() => setSelectedDate((prev) => addDays(prev, -7))}
-                  >
-                    <ArrowLeftIcon />
-                  </button>
-                  <button
-                    type="button"
-                    className="overview-cal-nav-btn"
-                    aria-label="Next week"
-                    onClick={() => setSelectedDate((prev) => addDays(prev, 7))}
-                  >
+                    <button
+                      type="button"
+                      className="overview-cal-nav-btn"
+                      aria-label="Next week"
+                      onClick={() => setSelectedDate((prev) => addDays(prev, 7))}
+                    >
+                      <ChevronRightIcon />
+                    </button>
+                  </div>
+
+                  <Link className="overview-see-all" to="/workspace/calendar">
+                    <span>See All</span>
                     <ChevronRightIcon />
-                  </button>
+                  </Link>
                 </div>
               </div>
 
@@ -515,21 +653,18 @@ export function WorkspaceOverviewPage() {
                   </div>
                 </div>
               </div>
-
-              <div className="overview-card-footer">
-                <Link className="overview-see-all" to="/workspace/calendar">
-                  <span>See All</span>
-                  <ChevronRightIcon />
-                </Link>
-              </div>
             </section>
 
             <section
-              className="panel-card overview-summary-card"
+              className="overview-section"
               aria-labelledby="overview-inbox-heading"
             >
-              <div className="timeline-header">
+              <div className="overview-section-header">
                 <h2 id="overview-inbox-heading">Inbox</h2>
+                <Link className="overview-see-all" to="/workspace/inbox">
+                  <span>See All</span>
+                  <ChevronRightIcon />
+                </Link>
               </div>
 
               <div className="overview-card-body">
@@ -542,7 +677,7 @@ export function WorkspaceOverviewPage() {
                   inboxNotifications.map((item) => (
                     <Link
                       key={item.id}
-                      className="overview-row-link"
+                      className="overview-row-link overview-row-link--clean"
                       to={`/workspace/projects?project=${item.projectId}&version=${item.versionId}`}
                     >
                       <div className="overview-row-main">
@@ -561,13 +696,6 @@ export function WorkspaceOverviewPage() {
                     </Link>
                   ))
                 )}
-              </div>
-
-              <div className="overview-card-footer">
-                <Link className="overview-see-all" to="/workspace/inbox">
-                  <span>See All</span>
-                  <ChevronRightIcon />
-                </Link>
               </div>
             </section>
           </div>

@@ -1,6 +1,6 @@
 :root,
 [data-theme='light'] {
-  /* Paleta base Folio */
+  /* Base Folio Palette */
   --c-espresso: #220901;
   --c-maroon: #621708;
   --c-brick: #941b0c;
@@ -9,27 +9,37 @@
   --c-charcoal: #1e1a17;
   --c-bone: #f6f0e3;
 
-  /* Tokens Modo Claro (principal) */
-  --bg: #f6f0e3;
-  --surface: #fffcf6;
-  --surface-alt: #ede5d4;
-  --border: #ddd2bf;
+  /* Light Mode Tokens (Clean White + Muted Opaque Neutrals) */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #f5f4f1;
+  --border: #e6e4df;
   --text: #1e1a17;
-  --text-heading: #220901;
-  --text-muted: #6b5e52;
+  --text-heading: #171412;
+  --text-muted: #6b655f;
 
-  --primary: #bc3908;
-  --primary-pressed: #941b0c;
-  --on-primary: #f6f0e3;
+  --primary: #1e1a17;
+  --on-primary: #ffffff;
+  --primary-hover: #38332e;
+
+  --accent: #bc3908;
+  --on-accent: #ffffff;
+  --accent-hover: #941b0c;
+
+  --highlight: #f6aa1c;
+  --on-highlight: #220901;
+
   --link: #bc3908;
   --link-hover: #941b0c;
   --notify: #bc3908;
   --focus-ring: #941b0c;
 
-  --inverse-bg: #220901;
-  --inverse-text: #f6f0e3;
-  --highlight: #f6aa1c;
-  --on-highlight: #220901;
+  --sidebar-bg: #f6f5f3;
+  --sidebar-border: #e6e4df;
+  --sidebar-text: #1e1a17;
+  --sidebar-muted: #6b655f;
+  --sidebar-active-bg: #ebe9e4;
+  --sidebar-active-text: #171412;
 
   --success: #27623a;
   --danger: #a3123a;
@@ -37,14 +47,9 @@
   --ev-delivery: #bc3908;
   --ev-update: #f6aa1c;
   --ev-call: #621708;
-  --ev-note: #6b5e52;
+  --ev-note: #6b655f;
 
-  --sidebar-bg: #621708;
-  --sidebar-text: #f6f0e3;
-  --sidebar-active-bg: #f6f0e3;
-  --sidebar-active-text: #220901;
-
-  /* Alias semánticos para componentes */
+  /* Semantic Component Aliases */
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-alt);
@@ -54,10 +59,10 @@
   --color-border: var(--border);
   --color-border-strong: var(--text-muted);
 
-  --color-accent: var(--primary);
-  --color-accent-hover: var(--primary-pressed);
-  --color-accent-ink: var(--on-primary);
-  --color-accent-tint: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--on-accent);
+  --color-accent-tint: color-mix(in srgb, var(--accent) 8%, var(--surface));
   --color-accent-text: var(--link);
   --color-focus-ring: var(--focus-ring);
 
@@ -73,19 +78,19 @@
   --color-status-changes-ink: var(--c-bone);
   --color-status-approved-bg: color-mix(in srgb, var(--success) 12%, var(--surface));
   --color-status-approved-ink: var(--success);
-  --color-status-delivered-bg: var(--inverse-bg);
-  --color-status-delivered-ink: var(--inverse-text);
+  --color-status-delivered-bg: var(--primary);
+  --color-status-delivered-ink: var(--on-primary);
 
-  --color-cal-delivery-bg: color-mix(in srgb, var(--ev-delivery) 14%, var(--surface));
+  --color-cal-delivery-bg: color-mix(in srgb, var(--ev-delivery) 8%, var(--surface));
   --color-cal-delivery-ink: var(--text);
   --color-cal-delivery-dot: var(--ev-delivery);
-  --color-cal-update-bg: color-mix(in srgb, var(--ev-update) 14%, var(--surface));
+  --color-cal-update-bg: color-mix(in srgb, var(--ev-update) 8%, var(--surface));
   --color-cal-update-ink: var(--text);
   --color-cal-update-dot: var(--ev-update);
-  --color-cal-call-bg: color-mix(in srgb, var(--ev-call) 14%, var(--surface));
+  --color-cal-call-bg: color-mix(in srgb, var(--ev-call) 8%, var(--surface));
   --color-cal-call-ink: var(--text);
   --color-cal-call-dot: var(--ev-call);
-  --color-cal-note-bg: color-mix(in srgb, var(--ev-note) 14%, var(--surface));
+  --color-cal-note-bg: color-mix(in srgb, var(--ev-note) 8%, var(--surface));
   --color-cal-note-ink: var(--text);
   --color-cal-note-dot: var(--ev-note);
 
@@ -98,42 +103,51 @@
 
   --dur-fast: 100ms;
   --dur-base: 180ms;
+  --dur-progress: 300ms;
   --dur-slow: 400ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --color-glass-bg: rgba(255, 252, 246, 0.88);
-  --color-glass-border: rgba(34, 9, 1, 0.14);
-  --color-backdrop: rgba(34, 9, 1, 0.38);
+  --color-glass-bg: rgba(255, 255, 255, 0.92);
+  --color-glass-border: rgba(23, 20, 18, 0.12);
+  --color-backdrop: rgba(23, 20, 18, 0.34);
 
-  --shadow-subtle: 0 1px 3px rgba(34, 9, 1, 0.08);
-  --shadow-elevated: 0 14px 36px rgba(34, 9, 1, 0.16);
-  --shadow-floating:
-    0 12px 30px rgba(34, 9, 1, 0.18), 0 1px 3px rgba(34, 9, 1, 0.12),
-    inset 0 1px 0 rgba(246, 240, 227, 0.16);
+  --shadow-subtle: 0 1px 2px rgba(23, 20, 18, 0.05);
+  --shadow-sidebar: none;
+  --shadow-elevated: 0 10px 24px rgba(23, 20, 18, 0.12);
   --page-gutter: clamp(1rem, 2.5vw, 2.25rem);
 }
 
 [data-theme='dark'] {
-  --bg: #1e1a17;
-  --surface: #28221e;
-  --surface-alt: #332b26;
-  --border: #463c35;
-  --text: #f6f0e3;
-  --text-heading: #f6f0e3;
-  --text-muted: #b3a595;
+  --bg: #181716;
+  --surface: #1f1d1b;
+  --surface-alt: #292623;
+  --border: #34302c;
+  --text: #f3f1ed;
+  --text-heading: #ffffff;
+  --text-muted: #a39c93;
 
-  --primary: #f6aa1c;
-  --primary-pressed: #f6aa1c;
-  --on-primary: #220901;
+  --primary: #f3f1ed;
+  --on-primary: #181716;
+  --primary-hover: #ffffff;
+
+  --accent: #f6aa1c;
+  --on-accent: #181716;
+  --accent-hover: #ffffff;
+
+  --highlight: #f6aa1c;
+  --on-highlight: #181716;
+
   --link: #f6aa1c;
-  --link-hover: #f6f0e3;
+  --link-hover: #ffffff;
   --notify: #f6aa1c;
   --focus-ring: #f6aa1c;
 
-  --inverse-bg: #f6f0e3;
-  --inverse-text: #1e1a17;
-  --highlight: #f6aa1c;
-  --on-highlight: #220901;
+  --sidebar-bg: #1e1c1a;
+  --sidebar-border: #302c28;
+  --sidebar-text: #f3f1ed;
+  --sidebar-muted: #a39c93;
+  --sidebar-active-bg: #2c2925;
+  --sidebar-active-text: #ffffff;
 
   --success: #86d08a;
   --danger: #ff8da1;
@@ -141,12 +155,7 @@
   --ev-delivery: #d38260;
   --ev-update: #f6aa1c;
   --ev-call: #a5796b;
-  --ev-note: #b3a595;
-
-  --sidebar-bg: #621708;
-  --sidebar-text: #f6f0e3;
-  --sidebar-active-bg: #f6f0e3;
-  --sidebar-active-text: #220901;
+  --ev-note: #a39c93;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -157,10 +166,10 @@
   --color-border: var(--border);
   --color-border-strong: var(--text-muted);
 
-  --color-accent: var(--primary);
-  --color-accent-hover: var(--primary);
-  --color-accent-ink: var(--on-primary);
-  --color-accent-tint: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--on-accent);
+  --color-accent-tint: color-mix(in srgb, var(--accent) 8%, var(--surface));
   --color-accent-text: var(--link);
   --color-focus-ring: var(--focus-ring);
 
@@ -176,29 +185,27 @@
   --color-status-changes-ink: var(--c-bone);
   --color-status-approved-bg: color-mix(in srgb, var(--success) 12%, var(--surface));
   --color-status-approved-ink: var(--success);
-  --color-status-delivered-bg: var(--inverse-bg);
-  --color-status-delivered-ink: var(--inverse-text);
+  --color-status-delivered-bg: var(--primary);
+  --color-status-delivered-ink: var(--on-primary);
 
-  --color-cal-delivery-bg: color-mix(in srgb, var(--ev-delivery) 14%, var(--surface));
+  --color-cal-delivery-bg: color-mix(in srgb, var(--ev-delivery) 8%, var(--surface));
   --color-cal-delivery-ink: var(--text);
   --color-cal-delivery-dot: var(--ev-delivery);
-  --color-cal-update-bg: color-mix(in srgb, var(--ev-update) 14%, var(--surface));
+  --color-cal-update-bg: color-mix(in srgb, var(--ev-update) 8%, var(--surface));
   --color-cal-update-ink: var(--text);
   --color-cal-update-dot: var(--ev-update);
-  --color-cal-call-bg: color-mix(in srgb, var(--ev-call) 14%, var(--surface));
+  --color-cal-call-bg: color-mix(in srgb, var(--ev-call) 8%, var(--surface));
   --color-cal-call-ink: var(--text);
   --color-cal-call-dot: var(--ev-call);
-  --color-cal-note-bg: color-mix(in srgb, var(--ev-note) 14%, var(--surface));
+  --color-cal-note-bg: color-mix(in srgb, var(--ev-note) 8%, var(--surface));
   --color-cal-note-ink: var(--text);
   --color-cal-note-dot: var(--ev-note);
 
-  --color-glass-bg: rgba(40, 34, 30, 0.88);
-  --color-glass-border: rgba(246, 240, 227, 0.14);
-  --color-backdrop: rgba(18, 12, 9, 0.64);
+  --color-glass-bg: rgba(31, 29, 27, 0.92);
+  --color-glass-border: rgba(243, 241, 237, 0.14);
+  --color-backdrop: rgba(14, 12, 10, 0.64);
 
-  --shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.35);
-  --shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.58);
-  --shadow-floating:
-    0 12px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(246, 240, 227, 0.1);
+  --shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-sidebar: none;
+  --shadow-elevated: 0 14px 32px rgba(0, 0, 0, 0.45);
 }
