@@ -420,71 +420,73 @@ export function CalendarPage() {
           ) : viewMode === 'week' ? (
             <div className="cal-week-scroll">
               <div className="cal-week-inner">
-                {/* Day Headers */}
-                <div className="cal-week-header-row">
-                  <div className="cal-tz-cell">
-                    <span className="cal-tz-label">{timezoneLabel}</span>
-                    <button
-                      type="button"
-                      className="cal-mini-add-btn"
-                      aria-label="Add activity to calendar"
-                      onClick={() => openInspectorForSlot(selectedDate, 9)}
-                    >
-                      <PlusIcon />
-                    </button>
+                <div className="cal-week-sticky-head">
+                  {/* Day Headers */}
+                  <div className="cal-week-header-row">
+                    <div className="cal-tz-cell">
+                      <span className="cal-tz-label">{timezoneLabel}</span>
+                      <button
+                        type="button"
+                        className="cal-mini-add-btn"
+                        aria-label="Add activity to calendar"
+                        onClick={() => openInspectorForSlot(selectedDate, 9)}
+                      >
+                        <PlusIcon />
+                      </button>
+                    </div>
+
+                    {weekDays.map((day) => {
+                      const isToday = day.dateStr === todayIso;
+                      const isSelected = drawerOpen && day.dateStr === selectedDate;
+                      return (
+                        <button
+                          key={day.dateStr}
+                          type="button"
+                          className={[
+                            'cal-week-day-head',
+                            isSelected ? 'cal-week-day-head--selected' : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
+                          onClick={() => openInspectorForSlot(day.dateStr, null)}
+                        >
+                          <span className="cal-week-day-name">
+                            {WEEKDAYS_SHORT[day.weekdayIndex]}
+                          </span>
+                          <span
+                            className={`cal-week-day-num tabular-nums ${isToday ? 'cal-week-day-num--today' : ''}`}
+                          >
+                            {day.dayNumber}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  {weekDays.map((day) => {
-                    const isToday = day.dateStr === todayIso;
-                    const isSelected = drawerOpen && day.dateStr === selectedDate;
-                    return (
-                      <button
-                        key={day.dateStr}
-                        type="button"
-                        className={[
-                          'cal-week-day-head',
-                          isSelected ? 'cal-week-day-head--selected' : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        onClick={() => openInspectorForSlot(day.dateStr, null)}
-                      >
-                        <span className="cal-week-day-name">
-                          {WEEKDAYS_SHORT[day.weekdayIndex]}
-                        </span>
-                        <span
-                          className={`cal-week-day-num tabular-nums ${isToday ? 'cal-week-day-num--today' : ''}`}
-                        >
-                          {day.dayNumber}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* All-Day / Deadlines Strip */}
-                <div className="cal-allday-row">
-                  <div className="cal-allday-label">All day</div>
-                  {weekDays.map((day) => {
-                    const allDayItems = (itemsByDate.get(day.dateStr) ?? []).filter(
-                      (item) => !item.startTime,
-                    );
-                    return (
-                      <div key={day.dateStr} className="cal-allday-cell">
-                        {allDayItems.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            className={`cal-chip cal-chip--${item.kind} ${item.completed ? 'cal-chip--done' : ''}`}
-                            onClick={() => openInspectorForSlot(day.dateStr, null)}
-                          >
-                            <CalendarKindIcon kind={item.kind} />
-                            <span className="cal-chip-text">{item.title}</span>
-                          </button>
-                        ))}
-                      </div>
-                    );
-                  })}
+                  {/* All-Day / Deadlines Strip */}
+                  <div className="cal-allday-row">
+                    <div className="cal-allday-label">All day</div>
+                    {weekDays.map((day) => {
+                      const allDayItems = (itemsByDate.get(day.dateStr) ?? []).filter(
+                        (item) => !item.startTime,
+                      );
+                      return (
+                        <div key={day.dateStr} className="cal-allday-cell">
+                          {allDayItems.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              className={`cal-chip cal-chip--${item.kind} ${item.completed ? 'cal-chip--done' : ''}`}
+                              onClick={() => openInspectorForSlot(day.dateStr, null)}
+                            >
+                              <CalendarKindIcon kind={item.kind} />
+                              <span className="cal-chip-text">{item.title}</span>
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Hourly Time Grid */}
@@ -611,7 +613,9 @@ export function CalendarPage() {
                       onClick={() => openInspectorForSlot(cell.dateStr, null)}
                     >
                       <div className="cal-day-top">
-                        <span className="cal-day-number tabular-nums">
+                        <span
+                          className={`cal-day-number tabular-nums ${isToday ? 'cal-day-number--today' : ''}`}
+                        >
                           {cell.dayNumber}
                         </span>
                         {isToday ? <span className="cal-today-tag">Today</span> : null}

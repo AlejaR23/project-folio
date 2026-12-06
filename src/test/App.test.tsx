@@ -80,14 +80,17 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Overview' }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /Good (Morning|Afternoon|Night)/i,
+      }),
     ).toBeInTheDocument();
 
     expect(
       screen.queryByRole('link', { name: 'Go to Projects' }),
     ).not.toBeInTheDocument();
 
-    const metricsRegion = screen.getByLabelText('Workspace summary metrics');
+    const metricsRegion = await screen.findByLabelText('Workspace summary metrics');
     expect(within(metricsRegion).getByText('Active Projects')).toBeInTheDocument();
     expect(within(metricsRegion).getByText('Upcoming Deliveries')).toBeInTheDocument();
     expect(within(metricsRegion).getByText('Pending Review')).toBeInTheDocument();
@@ -101,6 +104,12 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
       'href',
       '/workspace/projects',
     );
+    expect(
+      within(projectsCard).getByRole('table', { name: 'Projects summary' }),
+    ).toBeInTheDocument();
+    expect(within(projectsCard).getByText('Atelier Solis')).toBeInTheDocument();
+    expect(within(projectsCard).getByText('Kino Press')).toBeInTheDocument();
+    expect(within(projectsCard).getByText('Northwind Studio')).toBeInTheDocument();
     expect(within(calendarCard).getByRole('link', { name: 'See All' })).toHaveAttribute(
       'href',
       '/workspace/calendar',
@@ -143,7 +152,10 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Overview' }));
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Overview' }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /Good (Morning|Afternoon|Night)/i,
+      }),
     ).toBeInTheDocument();
     expect(activePill.style.transform).toBe('translateY(0px)');
   });
@@ -217,7 +229,7 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
       // 5 capped project rows + 1 "See All" link.
       expect(within(projectsCard).getAllByRole('link')).toHaveLength(6);
 
-      const metricsRegion = screen.getByLabelText('Workspace summary metrics');
+      const metricsRegion = await screen.findByLabelText('Workspace summary metrics');
       expect(within(metricsRegion).getByText('6')).toBeInTheDocument();
 
       const calendarCard = screen.getByRole('region', { name: 'Calendar' });
@@ -433,6 +445,52 @@ describe('Folio Entry, Role Isolation & Workspace Sections', () => {
       await screen.findByRole('heading', { level: 1, name: 'Settings' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Client Portal sidebar')).toBeInTheDocument();
+  });
+
+  it('collapses and expands sidebar manually via the toggle button', async () => {
+    const { container } = renderAt('/workspace');
+
+    const sidebar = await screen.findByLabelText('Designer Workspace sidebar');
+    const shell = container.querySelector('.app-shell') as HTMLElement;
+    expect(shell).not.toHaveClass('app-shell--collapsed');
+    expect(sidebar).not.toHaveClass('app-sidebar--collapsed');
+
+    const collapseBtn = screen.getByRole('button', { name: 'Collapse sidebar' });
+    expect(collapseBtn).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(collapseBtn);
+
+    expect(shell).toHaveClass('app-shell--collapsed');
+    expect(sidebar).toHaveClass('app-sidebar--collapsed');
+    const expandBtn = screen.getByRole('button', { name: 'Expand sidebar' });
+    expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('link', { name: 'Overview' })).toBeInTheDocument();
+
+    // Hovering does not auto-expand; the sidebar remains collapsed until clicked manually.
+    fireEvent.mouseEnter(sidebar);
+    expect(shell).toHaveClass('app-shell--collapsed');
+    expect(sidebar).toHaveClass('app-sidebar--collapsed');
+
+    fireEvent.click(expandBtn);
+    expect(shell).not.toHaveClass('app-shell--collapsed');
+    expect(sidebar).not.toHaveClass('app-sidebar--collapsed');
+    expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  it('keeps Calendar day headers and all-day row inside the sticky week header', async () => {
+    const { container } = renderAt('/workspace/calendar');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Calendar' }),
+    ).toBeInTheDocument();
+
+    const stickyHead = container.querySelector('.cal-week-sticky-head');
+    expect(stickyHead).toBeInTheDocument();
+    expect(stickyHead?.querySelector('.cal-week-header-row')).toBeInTheDocument();
+    expect(stickyHead?.querySelector('.cal-allday-row')).toBeInTheDocument();
+    expect(container.querySelector('.cal-timegrid-body')).toBeInTheDocument();
   });
 
   it('renders a standalone recovery page for unknown routes', () => {

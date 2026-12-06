@@ -13,6 +13,8 @@ import {
   MenuIcon,
   MessageSquareIcon,
   MoonIcon,
+  PanelLeftCollapseIcon,
+  PanelLeftExpandIcon,
   SettingsIcon,
   SunIcon,
   UserIcon,
@@ -98,6 +100,7 @@ export function AppShell({ mode, children }: AppShellProps) {
   const { pathname, search } = useLocation();
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pendingInboxCount, setPendingInboxCount] = useState(0);
   const isDark = theme === 'dark';
@@ -142,7 +145,7 @@ export function AppShell({ mode, children }: AppShellProps) {
   }, [mobileMenuOpen]);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${sidebarCollapsed ? 'app-shell--collapsed' : ''}`}>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
@@ -179,12 +182,18 @@ export function AppShell({ mode, children }: AppShellProps) {
 
       <aside
         id="app-sidebar"
-        className={`app-sidebar ${mobileMenuOpen ? 'app-sidebar--open' : ''}`}
+        className={`app-sidebar ${mobileMenuOpen ? 'app-sidebar--open' : ''} ${sidebarCollapsed ? 'app-sidebar--collapsed' : ''}`}
         aria-label={`${spaceLabel} sidebar`}
       >
         <div>
           <div className="sidebar-brand-row">
-            <Link className="brand-link" to={basePath} translate="no">
+            <Link
+              className="brand-link"
+              to={basePath}
+              translate="no"
+              aria-label={sidebarCollapsed ? 'Folio' : undefined}
+              data-tooltip={sidebarCollapsed ? 'Folio' : undefined}
+            >
               <span className="brand-mark">
                 <FolioMarkIcon />
               </span>
@@ -214,6 +223,8 @@ export function AppShell({ mode, children }: AppShellProps) {
                   to={item.to}
                   className="sidebar-link"
                   aria-current={isCurrent ? 'page' : undefined}
+                  aria-label={sidebarCollapsed ? item.label : undefined}
+                  data-tooltip={sidebarCollapsed ? item.label : undefined}
                 >
                   <Icon />
                   <span>{item.label}</span>
@@ -237,6 +248,8 @@ export function AppShell({ mode, children }: AppShellProps) {
               to={`${basePath}/profile`}
               className="sidebar-link"
               aria-current={pathname === `${basePath}/profile` ? 'page' : undefined}
+              aria-label={sidebarCollapsed ? 'Profile' : undefined}
+              data-tooltip={sidebarCollapsed ? 'Profile' : undefined}
             >
               <UserIcon />
               <span>Profile</span>
@@ -247,6 +260,8 @@ export function AppShell({ mode, children }: AppShellProps) {
               className="sidebar-link sidebar-action-btn"
               aria-haspopup="dialog"
               aria-expanded={settingsOpen}
+              aria-label={sidebarCollapsed ? 'Settings' : undefined}
+              data-tooltip={sidebarCollapsed ? 'Settings' : undefined}
               onClick={() => {
                 setMobileMenuOpen(false);
                 setSettingsOpen(true);
@@ -263,9 +278,24 @@ export function AppShell({ mode, children }: AppShellProps) {
             onClick={toggleTheme}
             aria-pressed={isDark}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            data-tooltip={
+              sidebarCollapsed ? (isDark ? 'Light mode' : 'Dark mode') : undefined
+            }
           >
             {isDark ? <SunIcon /> : <MoonIcon />}
             <span>{isDark ? 'Light mode' : 'Dark mode'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={() => setSidebarCollapsed((prev) => !prev)}
+            aria-expanded={!sidebarCollapsed}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            data-tooltip={sidebarCollapsed ? 'Expand sidebar' : undefined}
+          >
+            {sidebarCollapsed ? <PanelLeftExpandIcon /> : <PanelLeftCollapseIcon />}
+            <span>Collapse sidebar</span>
           </button>
         </div>
       </aside>
